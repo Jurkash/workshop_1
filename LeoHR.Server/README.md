@@ -2,7 +2,7 @@
 
 This document explains **how the backend is organized, why, and how to add new code**.
 
-If you just want the rules, see `CLAUDE.md` at the repo root.
+If you just want the rules, see `.claude/rules/backend.md` (and `CLAUDE.md` at the repo root for the rules every change follows).
 
 ---
 

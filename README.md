@@ -12,7 +12,7 @@ behind interfaces in `Shared/`. Services return `Result`/`Result<T>` (FluentResu
 call `.ToActionResult()`. Slices never reference each other: a slice reads other slices' tables straight
 from `LeoHrDbContext` and writes to them only through the owning slice. Full guide and rationale:
 [`LeoHR.Server/README.md`](LeoHR.Server/README.md); the enforced rules are in
-[`CLAUDE.md`](CLAUDE.md).
+[`CLAUDE.md`](CLAUDE.md) (every change) and [`.claude/rules/`](.claude/rules/) (per area).
 
 ### Data: one database plus the Employee API
 
@@ -31,7 +31,7 @@ new enum value needs no migration.
 the LeoHr connection string, the Employee API client secret and SMTP credentials (see "Set up secrets" below). Environments are **Test** (local dev
 and the test server) and **Production**. Auth is OIDC against Leobit IdentityServer. There are eight
 policies in `Shared/Extensions/Authentication/Policies.cs` (`Default` is also the fallback; `ManageRead`/`Manage`/
-`ManageAdmin`, `OnboardingTasks`/`OnboardingWrite`/`OnboardingAdmin`, `Integrations`); see `CLAUDE.md` → Auth.
+`ManageAdmin`, `OnboardingTasks`/`OnboardingWrite`/`OnboardingAdmin`, `Integrations`); see `.claude/rules/backend.md` → Auth.
 
 ## Domain model
 

@@ -1,7 +1,8 @@
 # LeoHR — Project context for AI
 
-The enforced rules are in [`CLAUDE.md`](../CLAUDE.md) at the repo root; read it before writing code. Where this file
-and `CLAUDE.md` disagree, `CLAUDE.md` wins. How the system works: [`README.md`](../README.md) (domain model) and
+The enforced rules are in [`CLAUDE.md`](../CLAUDE.md) (every change) and [`.claude/rules/`](../.claude/rules/) (one
+file per area: backend, frontend, promotions, onboarding, employee data, CI and tests). Read `CLAUDE.md` and the rule
+file for the area you are changing before writing code. Where this file disagrees with them, they win. How the system works: [`README.md`](../README.md) (domain model) and
 [`LeoHR.Server/README.md`](../LeoHR.Server/README.md) (backend guide).
 
 ## What is this project
@@ -29,7 +30,7 @@ The app is used exclusively by HR staff within a single company — not by a lar
 - Use Tailwind utility classes directly in templates — no separate CSS unless strictly necessary
 - Keep components small and focused; extract logic into services as the app grows
 - Backend: one folder per feature under `Features/` with a thin controller and one service; services return
-  `Result`/`Result<T>`; cross-feature code goes in `Shared/` (see `CLAUDE.md` → Rules)
+  `Result`/`Result<T>`; cross-feature code goes in `Shared/` (see `.claude/rules/backend.md`)
 - Code should explain itself. Add a comment only for a non-obvious *why*, in one line
 - Always define colors in CSS variables in `:root` (styles.css). Avoid hardcoding hex colors in inline styles or templates. Use CSS classes instead of inline styles where possible.
 - CSS classes should be added at the level of the files where they are used. If a class is used in multiple components, extract it to a higher level (shared file). The global `styles.css` should only contain truly global styles.
