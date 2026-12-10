@@ -1,7 +1,7 @@
 # LeoHR C# → Rust migration blueprint
 
-Status: foundation in place (`server/`), slices stubbed with their full route tables. Conventions for the slice
-ports: `server/ARCHITECTURE.md`. Goal: replace `LeoHR.Server/` without the Angular client or the database noticing.
+Status: **all 112 C# endpoints ported** (five slice crates + core/app), 345 tests green against PostgreSQL, release
+binary built with fat LTO. Conventions: `server/ARCHITECTURE.md`. Goal: replace `LeoHR.Server/` without the Angular client or the database noticing.
 
 ## 1. Audit of the C# server
 
@@ -26,6 +26,15 @@ Latent bugs / smells found (C# left as is; Rust behaviour noted):
 | request DTOs with `DateTime` | a timestamp without `Z`/offset reaches Npgsql as `Kind=Unspecified` → exception → 500 | treated as UTC |
 | MVC routing | `HEAD` on GET endpoints is 404; anonymous `DELETE /api/features` is 401 instead of 405 | HEAD answered; 401 kept |
 | `knowledge.md` §7 | validation 400s are `ValidationProblemDetails` but the SPA reads only `ErrorResponse` | unchanged (contract) |
+| `Shared/Email/SmtpHttpClient.cs:50-60,101` | logs recipient addresses and subjects (personal data) | counts and reply code only |
+| `EmployeeActivities/Internal/EmployeeActivityData.cs:35` | adopted records (`AdoptOrphanedAsync` sets `CarriedFromPromotionId`) are hidden from their owner like carry-over clones | kept, pinned by a test |
+| `PromotionCriteriaService.cs:61,89,135` | create / hard edit / reactivate check-then-write: a level clash can hit the unique index → 500 | kept |
+| `OnboardingTypesService.cs:95,132,162`, `OnboardingTemplatesService.cs:76,114` | name/title unique-index races → 500 | 409 `DUPLICATE_RESOURCE` |
+| `OnboardingSettingsService.cs:67`, `:189-205` | a null position, or the same new role key twice in one request → 500 | kept |
+| `OnboardingFlows/OnboardingFlowData.cs:86`, `EmployeeActivitiesService.cs:251` | `ToDictionary` on Employee API ids → 500 on a duplicate id | last wins |
+| `EmployeesService.cs:188`, `EmployeeLevelStartService.cs:12`, `AppSettingsService.cs:32` | get-or-create insert race | upsert |
+| `EmployeesService.cs:69` | `(PageNumber-1)*PageSize` overflows `int` | computed in i64 |
+| `Notifications/NotificationsService.cs:33` | `_ => NotifyHr` is unreachable (`EnumDataType` rejects other values); `employee_event` mail is never sent | not ported |
 
 ## 2. Crate graph and mapping
 
@@ -107,33 +116,49 @@ tx.commit().await?;
   index; business rule stays 400), plus `core_contract.rs` pinning the probed ASP.NET behaviours every slice inherits
   (policy 401/403, validation/binding messages, 400/404/405/415). Unit tests cover JSON escaping/dates, enum parsing,
   query binding, HTML encoding, connection strings, SPA asset names.
-* Each slice crate ports its C# integration tests (`Promotions/`, `Onboarding/`, `KnowledgeEvaluations/`, …) into
-  `crates/<crate>/tests/`.
+* Each slice crate ports its C# integration tests into `crates/<crate>/tests/` (101 of the 117 C# cases as
+  same-named tests, every `[Theory]` case) and adds tests so every route is hit with its 401/403/404/400/409 cases;
+  other slices' ports are faked. The cross-cutting C# cases are in `crates/leohr-app/tests/` above;
+  `DuplicateHandlingTests`' three cases are covered by the unique-index contract test plus the activities and
+  onboarding-setup suites. Only the OpenAPI anonymous-access case is dropped (no OpenAPI).
+* Cross-slice flows run against the full app in `crates/leohr-app/tests/*_full_app.rs`, `*_with_*.rs`: approval
+  flips a promotion to Ready, send moves the level start and creates the next promotion, onboarding flows are created
+  from types built through the setup API.
+* Result: `cargo test --workspace` → 345 passed, 0 failed (5 ignored are `ignore` doc examples), all crates sharing
+  one database as in CI. Two independent reviews (security; behaviour vs C# on send, jobs, rules, versioning,
+  task generation, 17+ DTOs) found no material contract differences; their fixes are in (JWT `aud`/`iss` required,
+  last-good JWKS on refresh failure, `null` → `[Required]` message).
 * **HTTP A/B parity against the running C# server is not part of this PR.**
 
 ## 5. Release profile
 
 `[profile.release]`: `opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, `strip = true`, `panic = "unwind"` (a
-panicking handler becomes a 500 via `CatchPanicLayer` instead of aborting the process). Measured benchmarks and PGO
-are out of scope for this PR.
+panicking handler becomes a 500 via `CatchPanicLayer` instead of aborting the process). `[profile.release.build-override]
+strip = false`: stripped proc-macro dylibs fail to load on current macOS toolchains. Result: a 12.7 MB binary, healthy
+0.5 s after start, ~15 MB RSS idle. Measured benchmarks and PGO are out of scope for this PR.
 
-## 6. Roadmap and open questions
+## 6. Status, deviations and open questions
 
-1. **Foundation** (this PR): core, app, testkit, stub slices with route tables, ported cross-cutting tests.
-2. **Slices in parallel** (one agent per crate): promotions; activities; onboarding-flows; onboarding-setup; people.
-   Each replaces its `not_ported` placeholders, implements its ports, ports its C# tests, refreshes `.sqlx/`.
-3. **Integration**: wire-up review, full `cargo test --workspace`, run the SPA against the Rust server, E2E suite
-   (`e2e/`) against a Test deployment of the Rust binary.
-4. **Cut-over** (separate PR): CI build/test of `server/`, deploy the binary behind the same Nginx/systemd unit with
-   the same `secrets.{Env}.json`; keep the C# server one release as fallback; then remove it.
+1. **Done in this PR:** foundation; the five slices ported in parallel (one agent per crate); integration tests across
+   slices; security and behaviour reviews with their fixes.
+2. **Not in this PR:** CI for `server/` (cargo fmt/clippy/test with the Postgres service, `SQLX_OFFLINE=true` build),
+   deploy packaging (the EC2 systemd unit runs `dotnet LeoHR.Server.dll` today; it must run `leohr-server` with
+   `ASPNETCORE_URLS`/`ASPNETCORE_ENVIRONMENT` and the same `appsettings*.json`/`secrets.{Env}.json` next to it), the
+   SPA against a Rust Test deployment + the Playwright E2E suite, HTTP A/B replay against the C# server, benchmarks.
+3. **Cut-over** (separate PR): the above, then keep the C# server one release as a fallback, then remove it.
 
 Deliberate deviations (accepted unless the client objects): no OpenAPI/Swagger; JSON type-error messages keep the
-`$.path` key but omit `LineNumber/BytePositionInLine`; undefined numeric enums rejected; path matching is
-case-sensitive (client uses lowercase); an anonymous request to a constrained route with a bad value gets 401 (C#: 404);
-query and body binding errors are reported per source, not merged; responses may be compressed; `HEAD` is answered,
-405 `Allow` lists `GET,HEAD`; unknown `/api/*` is 404 even with a SPA build; no HTTPS listener/redirect (TLS ends at
-Nginx); JSON comments in appsettings and command-line config are not supported; an SMTP `450` at RCPT is reported as
-503 (lettre cannot tell RCPT from relay errors); a missing `DateOnly` property defaults to 1970-01-01 (C#: 0001-01-01).
+`$.path` key but omit `LineNumber/BytePositionInLine`; undefined numeric enums rejected (in JSON/query input; enum text
+read from the DB accepts names or in-range ordinals); path matching is case-sensitive (client uses lowercase); an
+anonymous request to a constrained route with a bad value gets 401 (C#: 404), and a signed-in user without the route's
+policy gets 403 for a bad `{id:int}` (C#: 404); query and body binding errors are reported per source, not merged;
+responses may be compressed; `HEAD` is answered, 405 `Allow` lists `GET,HEAD`; unknown `/api/*` is 404 even with a
+SPA build; no HTTPS listener/redirect and no Kestrel-style header/body read timeouts (Nginx in front handles both);
+JSON comments in appsettings and command-line config are not supported; an SMTP `450` at RCPT is reported as 503
+(lettre cannot tell RCPT from relay errors); a missing `DateOnly` property defaults to 1970-01-01 (C#: 0001-01-01);
+an `id` tie-break is added wherever the C# order was undefined; case-insensitive matching uses Unicode simple case
+mapping (differs from .NET `OrdinalIgnoreCase`/culture order only for letters like `ß` or Turkish `İ`); one audit
+timestamp per request (C#: per `SaveChanges`); Employee API paths percent-encode `.`.
 
 Open questions: is case-insensitive URL matching needed by any external integration client? Should
 `api/integrations/*` clients get the same CORS policy? Who owns adding CI for `server/` before cut-over?
