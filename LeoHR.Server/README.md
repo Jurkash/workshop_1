@@ -65,16 +65,17 @@ LeoHR.Server/
 │   │   └── Dto/
 │   │       └── PromotionDto.cs
 │   ├── Employees/
-│   ├── Onboarding/
+│   ├── OnboardingFlows/           ← also OnboardingTypes/, OnboardingTemplates/, OnboardingSettings/
 │   ├── EmailTemplates/
 │   └── AppSettings/               ← Same pattern, even for cross-cutting features
 ├── Shared/                        ← Everything cross-feature (behavior AND passive types)
-│   ├── Data/                      ← LeoHrDbContext, TimeTrackingDbContext
+│   ├── Data/                      ← LeoHrDbContext (the only database)
 │   ├── Employees/                 ← IEmployeeApiClient, IEmployeeLookup (Employee API)
 │   ├── EmployeeActivities/        ← IPromotionActivities (a write the EmployeeActivities slice owns)
-│   ├── Email/                     ← IEmailSender + impl
-│   ├── Auth/                      ← auth helpers
-│   └── Dto/                       ← cross-slice passive DTOs (e.g. EmployeeRef)
+│   ├── Email/                     ← IEmailService + impl (registered by AddEmailSending)
+│   ├── Extensions/Authentication/ ← policies, auth setup
+│   ├── Results/Errors/            ← NotFoundError, BusinessRuleError, DuplicateResourceError…
+│   └── Models/Filter/             ← BaseFilterModel, PagedResult<T>
 ├── Models/Entities/               ← EF Core entities (shared)
 ├── Migrations/
 ├── Program.cs
@@ -98,7 +99,7 @@ At our size it adds ceremony without value. Everything that isn't a feature slic
 | DbContext, auth, email, caching | `Shared/<Concern>/` |
 | Reading another slice's data | A query on `LeoHrDbContext` in your own service — no interface |
 | A write another slice owns, or a business rule 2+ slices reuse | `Shared/<Concern>/I<Name>.cs`, implemented by a dedicated `<Purpose>Service` in the owning slice — never its main `<Feature>Service` |
-| DTO used by 2+ slices | `Shared/Dto/` |
+| DTO used by 2+ slices | `Shared/<Concern>/` next to the code it belongs to (e.g. `Shared/Employees/EmployeeRef.cs`) |
 
 ---
 
@@ -191,11 +192,11 @@ In `Program.cs`:
 ```csharp
 builder.Services.AddScoped<IPromotionsService, PromotionsService>();
 builder.Services.AddScoped<IEmployeesService, EmployeesService>();
-builder.Services.AddScoped<IOnboardingService, OnboardingService>();
+builder.Services.AddScoped<IOnboardingFlowsService, OnboardingFlowsService>();
 // one line per feature service
 
 builder.Services.AddScoped<IPromotionActivities, PromotionActivitiesService>();
-builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddEmailSending(builder.Configuration);
 ```
 
 ---
@@ -262,8 +263,8 @@ depending on the owner's whole slice, and it also rules out DI cycles between sl
 ### Example: passive shared DTO
 
 ```csharp
-// Shared/Dto/EmployeeRef.cs
-public record EmployeeRef(string Id, string FirstName, string LastName);
+// Shared/Employees/EmployeeRef.cs (shortened; the real record has 14 fields)
+public record EmployeeRef(string Id, string FirstName, string LastName, string Email /* … */);
 ```
 
 No behavior, no DI, just a shape reused by multiple slices.
@@ -314,6 +315,7 @@ Suppose you need `POST /api/promotions/{id}/approve`.
     ```csharp
     public record ApprovePromotionRequest([Required] string Comment);
     ```
+5. **Run** and test. No DI changes needed — the service is already registered.
 
 ---
 
@@ -343,7 +345,6 @@ export enum Technology {
 ```
 
 **That's it.** After redeploy the new technology appears automatically in the tab bar and the modal dropdown. An admin can then create criteria rows for it — no further code changes needed.
-5. **Run** and test. No DI changes needed — the service is already registered.
 
 ---
 
@@ -367,21 +368,78 @@ If the email can't be sent (the template is missing, or SMTP is down) it returns
 
 Supported `eventType` values (also visible in the OpenAPI document):
 
-| `eventType` | Email | Recipients | `parameters` |
+| `eventType` | Email | Default recipients | `parameters` |
 |---|---|---|---|
-| `EnglishLevelChanged` with `parameters` | `english_level_changed` (HTML) | To: the employee, CC: their HR manager | `currentLevel` (required), `previousLevel`, `strengths`, `improvementAreas` |
-| `EnglishLevelChanged` without `parameters` | `employee_event` | The employee's HR manager | — |
-| `EnglishGroupAssigned` | `english_group_assigned` (HTML) | The employee only | `groupName`, `schedule`, `sessionsPerWeek` (all required) |
+| `EnglishLevelChanged` | `english_level_changed` (HTML) | To: the employee, CC: their HR manager | `currentLevel` (required), `previousLevel`, `strengths`, `improvementAreas`, `teacherId` |
+| `EnglishGroupAssigned` | `english_group_assigned` (HTML) | To: the employee | `groupName`, `schedule`, `sessionsPerWeek` (all required), `teacherId` |
 
+- Recipients are stored per template (`to_recipients` / `cc_recipients`) and HR can change them; the table shows the
+  seeded defaults. Managers are resolved by Employee API id (see "Employee data" below): a missing or departed one is
+  left out with a warning, and with no To recipient left the call fails with `400`.
+- `teacherId` is optional. A known teacher becomes the sender and the `EnglishTeacher` recipient role; an unknown one is
+  logged and the email goes out without them (`{teacherName}` shows `TBD`).
 - `{employeeName}` comes from the Employee API, not from the caller. Every parameter value is HTML-encoded.
 - `strengths` and `improvementAreas` are lists, one item per line (`\n`); LeoHR renders each as a `<ul>`. An empty level shows as `-`.
-- When the HR manager of an `EnglishLevelChanged` employee is missing, has no email, or matches several active employees
-  by name, the email goes to the employee without CC and a warning is logged.
-- The generic `employee_event` email (parameters `{employeeName}`, `{eventType}`, `{eventDescription}`) fails with `400`
-  when the employee has no HR manager, the HR manager's email isn't found, or the name matches several active employees.
+- A value the `EmployeeEventType` enum doesn't know fails model binding with `400`.
 
-All templates live in `email_templates` and HR can edit them. To add an event type, add a value to `EmployeeEventType` and
-a row to the table above; it uses the generic `employee_event` email unless `NotificationsService` gives it its own.
+### The English app (`leo-english-blazor`) sends no email itself
+
+It reports level changes and group assignments here, and LeoHR sends every English email from an HR-editable
+template (decided in IPR-4091). Consequences:
+
+- A new English email is a new `EmployeeEventType` value, a `NotificationsService` method and a seeded template in
+  LeoHR, not code in the English app.
+- Release LeoHR first, then the English app: an event type LeoHR doesn't know yet is rejected with `400`.
+- The English app calls once, after its own save, with no retry. If LeoHR is down the email is lost.
+- "The email never came": search the LeoHR log for the employee's id. `Employee event {EventType} for employee
+  {EmployeeId} could not be emailed` comes before the reason. Don't search by email address; logs should identify people by id.
+
+All templates live in `email_templates` and HR can edit them. To add an event type, add a value to `EmployeeEventType`,
+a branch in `NotificationsService.HandleEmployeeEvent`, a template seeded by a raw-SQL migration, and a row to the table above.
+
+---
+
+## Employee data (`Shared/Employees/`)
+
+People (names, emails, positions, managers, active flag) come from the Employee API over HTTP; LeoHR never stores
+them as truth. Slices use `IEmployeeLookup`; `IEmployeeApiClient` is the raw client underneath.
+
+### Caching (`EmployeeApiClient`)
+
+- `GetAllAsync` returns the whole employee list. With the `EmployeeDataCache` feature flag on (`appsettings.json`, so
+  Production) it is kept in `IMemoryCache` under `employee-api:all` for `EmployeeApi:CacheExpirationMinutes`
+  (default 60), and `EmployeeCacheRefresher` replaces it every half lifetime. The flag is off in `appsettings.Test.json`
+  and `appsettings.Development.json`: there each request fetches the list once and reuses it.
+- A second copy, `employee-api:all:stale`, is kept for 12 hours. If a fetch fails, the stale copy is served with a
+  warning; with no copy, `GetAllAsync` throws. `IEmployeeApiClient.GetByIdAsync` reads the same list and returns
+  `null` on failure instead of throwing.
+- A static semaphore stops concurrent refreshes. So in Production an Employee API outage shorter than 12 hours doesn't
+  reach users. And calling the lookup several times in one request is cheap: don't pass an already fetched list
+  through services just to save a call.
+
+### Who is "found"
+
+- `IEmployeeLookup` returns **active** employees only (`GetByIdAsync`, `GetByIdsAsync`, `GetAllActiveAsync`…). Two
+  methods include former employees on purpose, so history still shows names: `GetNamesByIdsAsync` and
+  `GetActiveFlagsByIdAsync`.
+- Managers are matched by id, never by name (IPR-4126). The Employee API returns `managerId` / `hrManagerId`; it matches
+  the manager's name itself and leaves the id empty when the name is ambiguous. The ids travel `EmployeeJson` →
+  `ApiEmployee` → `EmployeeRef`. Names are kept only for display, filters and the promotion's `HrManager` snapshot.
+- `EmailService` resolves the HR manager and project manager with `IEmployeeLookup.GetByIdAsync`. No id, or a manager
+  who has left, means that recipient is skipped with the warning `Email {TemplateId} for employee {EmployeeId} is sent without {Role}`.
+  With no To recipient left the send fails with a `BusinessRuleError` (400).
+- Known gap, accepted: a manager renamed in the HR spreadsheet still gets no id, because the spreadsheet keeps the old name.
+
+---
+
+## Upgrading .NET
+
+Upgrade `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions` and `Microsoft.EntityFrameworkCore.Tools`
+to the matching major version in the same change as the .NET major, with Tools on the same version as the EF Core
+packages it resolves. Why: a C# version ahead of EF Core breaks queries at run time with no build warning. C# 14 binds
+`array.Contains(x)` to `MemoryExtensions.Contains(ReadOnlySpan<T>, T)`, which EF Core 9 can't translate. That gave
+500s on Test on 22–23 Oct 2026 until IPR-4093 moved us to EF Core 10. On EF Core 10, arrays in `Contains` are fine:
+don't bring back the array-to-list workaround.
 
 ---
 
@@ -428,9 +486,21 @@ If/when validation becomes too complex for attributes, we'll consider FluentVali
 
 ## 11. Error handling
 
-- Throw domain-meaningful exceptions (`NotFoundException`, `FeatureDisabledException`, etc.).
-- A global exception middleware (in `Shared/`) translates them to proper HTTP responses.
-- Services return plain result types or `bool` for found/not-found flags — controllers decide the HTTP shape.
+Services return FluentResults `Result` / `Result<T>` and don't throw for expected failures. Controllers call
+`.ToActionResult()` (`Shared/Extensions/ResultExtensions.cs`), which maps the first error to a status:
+
+| Error (`Shared/Results/Errors/`) | Status |
+|---|---|
+| `NotFoundError` | 404 |
+| `ForbiddenError` | 403 |
+| `DuplicateResourceError` (`errorCode: DUPLICATE_RESOURCE`) | 409 |
+| `ServiceUnavailableError` | 503 |
+| anything else, e.g. `BusinessRuleError` | 400 |
+
+**409 means "duplicate", on every endpoint.** Return `DuplicateResourceError` for any duplicate; every other broken rule
+is a `BusinessRuleError` (400), even one that sounds like a duplicate (`OverallActiveSubmittedOnce`,
+`AlreadyCompletedInLevel`). Don't add another error class that maps to 409. Why: IPR-4026 added a `ConflictError` so
+one duplicate returned 409 while other duplicates returned 400; IPR-4040 removed it.
 
 ---
 
@@ -461,13 +531,13 @@ Duplicate it — a query stays in each slice that runs it. Only a business rule 
 No. Read its tables directly from `LeoHrDbContext`; for a write, call the `Shared/` interface the owning slice implements on a dedicated `<Purpose>Service` (section 7). An interface forwarded to the owner's main service still counts as calling it.
 
 **Q: Where do DTOs returned to the frontend go?**
-In `Features/<Feature>/Dto/`. If the same DTO is returned by many slices, move it to `Shared/Dto/`.
+In `Features/<Feature>/Dto/`. If the same DTO is returned by many slices, move it to `Shared/<Concern>/`.
 
 **Q: Do I still need the top-level `Services/` folder?**
-No. Existing services are being migrated into slices. Don't add new ones there.
+No, and it no longer exists: every service lives in a slice or in `Shared/`.
 
 **Q: Do I still need `Models/Dto/`?**
-No for slice-specific DTOs — those live in the slice's `Dto/` folder. Yes only if a DTO is genuinely cross-slice; prefer `Shared/Dto/` in that case.
+No, and it no longer exists. Slice-specific DTOs live in the slice's `Dto/` folder; a genuinely cross-slice one goes in `Shared/<Concern>/`.
 
 **Q: When do we split `Shared/` into `Infrastructure/` + `Shared/`?**
 When `Shared/` passes ~15–20 files and the "external adapters vs. passive types" distinction starts mattering. Not yet.

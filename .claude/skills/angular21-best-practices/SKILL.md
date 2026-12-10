@@ -10,6 +10,10 @@ description: >-
   NestJS, or TypeScript/RxJS without Angular context.
 ---
 
+> **In LeoHR, `CLAUDE.md` → "Frontend structure" overrides this skill.** The project is NgModule-based with
+> NgModule lazy routes, has no NgRx and no Angular Material, and uses template-driven forms and Vitest. Apply the
+> rules below only where they don't conflict with that.
+
 You are working on Angular 21 code. Apply every rule below to all code you write, review, or refactor. Before returning output, silently run the self-check at the bottom of this document and fix any violations.
 
 ---
