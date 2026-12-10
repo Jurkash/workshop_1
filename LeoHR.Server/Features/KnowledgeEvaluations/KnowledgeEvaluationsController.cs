@@ -6,6 +6,7 @@ using LeoHR.Server.Shared.FeatureFlags;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.FeatureManagement.Mvc;
 
 namespace LeoHR.Server.Features.KnowledgeEvaluations;
@@ -21,6 +22,16 @@ public class KnowledgeEvaluationsController(IKnowledgeEvaluationsService service
     public async Task<ActionResult<List<KnowledgeEvaluationDto>>> GetAll()
     {
         Result<List<KnowledgeEvaluationDto>> result = await service.GetAll();
+        return result.ToActionResult();
+    }
+
+    // HR's local date: the server runs in UTC, so its own "today" can be a day off.
+    [HttpGet("overdue")]
+    [Authorize(Policy = nameof(Policies.Manage))]
+    public async Task<ActionResult<List<OverdueKnowledgeEvaluationDto>>> GetOverdue(
+        [FromQuery, BindRequired] DateOnly today)
+    {
+        Result<List<OverdueKnowledgeEvaluationDto>> result = await service.GetOverdue(today);
         return result.ToActionResult();
     }
 

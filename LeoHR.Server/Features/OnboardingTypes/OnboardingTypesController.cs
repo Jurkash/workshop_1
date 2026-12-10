@@ -35,6 +35,14 @@ public class OnboardingTypesController(IOnboardingTypesService service) : Contro
         return result.ToActionResult();
     }
 
+    [HttpGet("{id:int}/flows")]
+    [Authorize(Policy = nameof(Policies.OnboardingAdmin))]
+    public async Task<ActionResult<List<TypeFlowDto>>> GetFlows(int id)
+    {
+        Result<List<TypeFlowDto>> result = await service.GetFlows(id);
+        return result.ToActionResult();
+    }
+
     [HttpPost]
     public async Task<ActionResult<OnboardingTypeDto>> Create([FromBody] SaveTypeRequest request)
     {
