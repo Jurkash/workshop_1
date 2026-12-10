@@ -71,7 +71,7 @@ pub struct SmtpSettings {
 }
 
 /// `Email:Credentials`.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct EmailCredentials {
     /// SMTP user name.
     pub username: String,
@@ -93,7 +93,7 @@ pub struct EmployeeApiSettings {
 }
 
 /// `EmployeeApi:Auth`.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct EmployeeApiAuthSettings {
     /// Token endpoint, e.g. `https://identity.leobit.co/connect/token`.
     pub token_endpoint: String,
@@ -188,5 +188,26 @@ fn int(config: &Configuration, key: &str, default: i32) -> Result<i32, ConfigErr
             value: v.to_string(),
             expected: "a 32-bit integer",
         }),
+    }
+}
+
+// Hand-written so the secrets never reach a log or panic message through `{:?}`.
+impl std::fmt::Debug for EmailCredentials {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailCredentials")
+            .field("username", &self.username)
+            .field("password", &"<redacted>")
+            .finish()
+    }
+}
+
+impl std::fmt::Debug for EmployeeApiAuthSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmployeeApiAuthSettings")
+            .field("token_endpoint", &self.token_endpoint)
+            .field("client_id", &self.client_id)
+            .field("client_secret", &"<redacted>")
+            .field("scope", &self.scope)
+            .finish()
     }
 }

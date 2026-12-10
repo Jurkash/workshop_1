@@ -153,7 +153,16 @@ impl EmailTransport for SmtpEmailTransport {
         match self.mailer.send(message).await {
             Ok(_) => Ok(()),
             Err(e) => {
-                tracing::error!(error = %e, to_count = to.len(), cc_count = cc.len(), "Failed to send email");
+                // Reply code only: the relay's reply text can quote the rejected address.
+                let code = e.status().map(|c| c.to_string());
+                tracing::error!(
+                    code,
+                    timeout = e.is_timeout(),
+                    tls = e.is_tls(),
+                    to_count = to.len(),
+                    cc_count = cc.len(),
+                    "Failed to send email"
+                );
                 Err(if is_transient(&e) {
                     AppError::service_unavailable(UNAVAILABLE)
                 } else {

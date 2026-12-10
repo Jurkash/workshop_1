@@ -200,6 +200,10 @@ impl<'de> de::Deserializer<'de> for ValueDeserializer<'de> {
     }
 
     fn deserialize_string<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {
+        // STJ reads `null` into a .NET `string` without error and `[Required]` reports it; an empty string does the same.
+        if self.value.is_null() {
+            return visitor.visit_borrowed_str("");
+        }
         self.deserialize_str(visitor)
     }
 
@@ -422,6 +426,23 @@ mod tests {
         let r: Request = from_value(&value).unwrap();
         assert_eq!(r.within_period.as_deref(), Some("x"));
         assert_eq!(r.points, 10);
+    }
+
+    #[test]
+    fn null_reads_as_an_empty_string_like_a_dotnet_string_property() {
+        #[derive(serde::Deserialize, Debug)]
+        #[serde(rename_all = "camelCase")]
+        struct Request {
+            full_name: String,
+            position: Option<String>,
+        }
+        let request: Request = from_value(&serde_json::json!({ "fullName": null, "position": null })).unwrap();
+        assert_eq!(request.full_name, "");
+        assert_eq!(request.position, None);
+        assert!(
+            from_value::<i32>(&serde_json::json!(null)).is_err(),
+            "value types still reject null, as in STJ"
+        );
     }
 
     #[test]

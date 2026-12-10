@@ -243,10 +243,10 @@ impl EmployeeApiClient for HttpEmployeeApiClient {
     }
 }
 
-/// .NET `Uri.EscapeDataString`: everything but RFC 3986 unreserved characters.
+/// .NET `Uri.EscapeDataString` (everything but RFC 3986 unreserved characters), except that `.` is encoded too, so
+/// an id of `..` can't turn into a parent-path segment of the Employee API URL.
 const URI_DATA: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
     .remove(b'-')
-    .remove(b'.')
     .remove(b'_')
     .remove(b'~');
 

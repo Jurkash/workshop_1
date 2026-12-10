@@ -20,10 +20,11 @@ pub fn parse_connection_string(text: &str) -> Result<(PgConnectOptions, u32), Co
     }
     let mut options = PgConnectOptions::new_without_pgpass().application_name("LeoHR");
     let mut max_pool = 100;
-    for part in text.split(';').map(str::trim).filter(|p| !p.is_empty()) {
+    for (index, part) in text.split(';').map(str::trim).filter(|p| !p.is_empty()).enumerate() {
+        // The part itself is not echoed: it may be a piece of the password.
         let (key, value) = part
             .split_once('=')
-            .ok_or_else(|| ConnectionStringError(format!("'{part}' has no '='")))?;
+            .ok_or_else(|| ConnectionStringError(format!("part {} has no '='", index + 1)))?;
         let (key, value) = (key.trim().to_ascii_lowercase().replace(' ', ""), value.trim());
         let number = || {
             value

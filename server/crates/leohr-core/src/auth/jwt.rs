@@ -2,10 +2,12 @@
 //! `Authority` (discovery + JWKS), `Audience = ApiName`, issuer/audience/lifetime validated with the default
 //! 5-minute clock skew, `RequireHttpsMetadata`.
 //!
-//! The discovery document and key set are fetched on first use, cached for 12 hours and refetched (at most every
-//! 5 minutes) when a token names an unknown key — the .NET `ConfigurationManager` behaviour. Any failure,
-//! including an unreachable authority, rejects the token (401), it never fails the request with a 500.
+//! The discovery document and key set are fetched on first use and cached for 12 hours, like the .NET
+//! `ConfigurationManager`: a token naming an unknown key triggers a refetch (at most every 5 minutes), one fetch runs
+//! at a time, and a failed refresh keeps the last keys that worked, so an IdentityServer outage doesn't sign everyone
+//! out. A token that can't be validated is rejected (401), never a 500.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
@@ -13,13 +15,15 @@ use axum::http::{HeaderMap, HeaderValue, header};
 use jsonwebtoken::jwk::JwkSet;
 use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 use serde::Deserialize;
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 
 use super::{AuthState, Authenticator, CurrentUser};
 use crate::config::IdentityServerSettings;
 
 const METADATA_LIFETIME: Duration = Duration::from_secs(12 * 60 * 60);
 const MIN_REFRESH_INTERVAL: Duration = Duration::from_secs(5 * 60);
+// With nothing cached yet, retry sooner so a short outage at startup heals quickly.
+const MIN_RETRY_WITHOUT_KEYS: Duration = Duration::from_secs(30);
 const CLOCK_SKEW_SECONDS: u64 = 300;
 
 /// Why the JWT authenticator could not be created.
@@ -49,7 +53,10 @@ struct Metadata {
 pub struct JwtAuthenticator {
     settings: IdentityServerSettings,
     http: reqwest::Client,
-    metadata: RwLock<Option<Metadata>>,
+    metadata: RwLock<Option<Arc<Metadata>>>,
+    /// Held while fetching, so one fetch runs at a time; holds when the last fetch was attempted.
+    refresh: Mutex<Option<Instant>>,
+    algorithms: &'static [Algorithm],
 }
 
 impl JwtAuthenticator {
@@ -58,6 +65,7 @@ impl JwtAuthenticator {
         if settings.require_https_metadata && !settings.authority.to_ascii_lowercase().starts_with("https://") {
             return Err(JwtSetupError::HttpsRequired);
         }
+        crate::http::install_crypto_provider();
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(60))
             .https_only(settings.require_https_metadata)
@@ -67,6 +75,8 @@ impl JwtAuthenticator {
             settings,
             http,
             metadata: RwLock::new(None),
+            refresh: Mutex::new(None),
+            algorithms: ALLOWED,
         })
     }
 
@@ -90,43 +100,86 @@ impl JwtAuthenticator {
         response.json().await.map_err(|e| format!("GET {url}: {e}"))
     }
 
-    /// Returns the issuer and the decoding key for `kid`, refreshing the cached metadata when needed.
-    async fn key_for(&self, kid: Option<&str>, alg: Algorithm) -> Result<(String, DecodingKey), String> {
-        {
-            let cached = self.metadata.read().await;
-            if let Some(m) = cached.as_ref().filter(|m| m.fetched_at.elapsed() < METADATA_LIFETIME)
-                && let Some(key) = find_key(&m.keys, kid, alg)
-            {
-                return Ok((m.issuer.clone(), key?));
+    /// Refetches the metadata unless another request just did or the last attempt was too recent. `seen` is what
+    /// the caller found in the cache; on failure the cached metadata (if any) stays in use.
+    async fn refresh(
+        &self,
+        last_attempt: &mut Option<Instant>,
+        seen: Option<&Arc<Metadata>>,
+    ) -> Result<Arc<Metadata>, String> {
+        let current = self.metadata.read().await.clone();
+        if let Some(current) = &current {
+            let newer = seen.is_none_or(|s| !Arc::ptr_eq(s, current));
+            if newer || last_attempt.is_some_and(|t| t.elapsed() < MIN_REFRESH_INTERVAL) {
+                return Ok(Arc::clone(current));
             }
+        } else if last_attempt.is_some_and(|t| t.elapsed() < MIN_RETRY_WITHOUT_KEYS) {
+            return Err("IdentityServer metadata unavailable (recent fetch failed)".to_owned());
         }
-        let mut cached = self.metadata.write().await;
-        let stale = cached
-            .as_ref()
-            .is_none_or(|m| m.fetched_at.elapsed() >= MIN_REFRESH_INTERVAL);
-        if stale {
-            *cached = Some(self.fetch_metadata().await?);
+        *last_attempt = Some(Instant::now());
+        match self.fetch_metadata().await {
+            Ok(fresh) => {
+                let fresh = Arc::new(fresh);
+                *self.metadata.write().await = Some(Arc::clone(&fresh));
+                Ok(fresh)
+            }
+            Err(error) => match current {
+                Some(current) => {
+                    tracing::warn!(%error, "refreshing the IdentityServer signing keys failed; keeping the last ones");
+                    Ok(current)
+                }
+                None => Err(error),
+            },
         }
-        let m = cached.as_ref().ok_or("no metadata")?;
-        let key = find_key(&m.keys, kid, alg).ok_or_else(|| format!("no signing key {kid:?}"))??;
-        Ok((m.issuer.clone(), key))
+    }
+
+    /// The issuer and the keys that may have signed a token with this `kid` (every key when it has none).
+    async fn candidates(&self, kid: Option<&str>) -> Result<(String, Vec<DecodingKey>), String> {
+        let cached = self.metadata.read().await.clone();
+        let metadata = match &cached {
+            Some(m) if !keys_for(&m.keys, kid).is_empty() => {
+                if m.fetched_at.elapsed() < METADATA_LIFETIME {
+                    return Ok((m.issuer.clone(), keys_for(&m.keys, kid)));
+                }
+                // Expired: refresh if no other request is already doing it; meanwhile the old keys stay valid.
+                match self.refresh.try_lock() {
+                    Ok(mut last_attempt) => self.refresh(&mut last_attempt, cached.as_ref()).await?,
+                    Err(_) => Arc::clone(m),
+                }
+            }
+            _ => {
+                let mut last_attempt = self.refresh.lock().await;
+                self.refresh(&mut last_attempt, cached.as_ref()).await?
+            }
+        };
+        let keys = keys_for(&metadata.keys, kid);
+        if keys.is_empty() {
+            return Err(format!("no signing key {kid:?}"));
+        }
+        Ok((metadata.issuer.clone(), keys))
     }
 
     async fn validate(&self, token: &str) -> Result<CurrentUser, String> {
         let header = jsonwebtoken::decode_header(token).map_err(|e| e.to_string())?;
-        if !ALLOWED.contains(&header.alg) {
+        if !self.algorithms.contains(&header.alg) {
             return Err(format!("algorithm {:?} not allowed", header.alg));
         }
-        let (issuer, key) = self.key_for(header.kid.as_deref(), header.alg).await?;
+        let (issuer, keys) = self.candidates(header.kid.as_deref()).await?;
         let mut validation = Validation::new(header.alg);
         validation.leeway = CLOCK_SKEW_SECONDS;
         validation.validate_nbf = true;
         validation.set_audience(&[&self.settings.api_name]);
         validation.set_issuer(&[&issuer]);
-        validation.set_required_spec_claims(&["exp"]);
-        let data = jsonwebtoken::decode::<serde_json::Map<String, serde_json::Value>>(token, &key, &validation)
-            .map_err(|e| e.to_string())?;
-        Ok(CurrentUser::new(claims_of(&data.claims)))
+        // jsonwebtoken checks aud/iss only when present; C# (RequireAudience, ValidateIssuer) rejects a token without them.
+        validation.set_required_spec_claims(&["exp", "aud", "iss"]);
+        let mut last_error = String::from("no signing key");
+        for key in &keys {
+            match jsonwebtoken::decode::<serde_json::Map<String, serde_json::Value>>(token, key, &validation) {
+                Ok(data) => return Ok(CurrentUser::new(claims_of(&data.claims))),
+                Err(e) => last_error = e.to_string(),
+            }
+        }
+        Err(last_error)
     }
 }
 
@@ -141,14 +194,15 @@ const ALLOWED: &[Algorithm] = &[
     Algorithm::ES384,
 ];
 
-fn find_key(keys: &JwkSet, kid: Option<&str>, _alg: Algorithm) -> Option<Result<DecodingKey, String>> {
-    let jwk = match kid {
-        Some(kid) => keys.find(kid)?,
-        None => keys.keys.first()?,
+fn keys_for(keys: &JwkSet, kid: Option<&str>) -> Vec<DecodingKey> {
+    let jwks: Vec<_> = match kid {
+        Some(kid) => keys.find(kid).into_iter().collect(),
+        None => keys.keys.iter().collect(),
     };
-    Some(DecodingKey::from_jwk(jwk).map_err(|e| e.to_string()))
+    jwks.into_iter()
+        .filter_map(|jwk| DecodingKey::from_jwk(jwk).ok())
+        .collect()
 }
-
 /// JSON payload → .NET-style claims: arrays become one claim per element, other values their JSON text.
 fn claims_of(payload: &serde_json::Map<String, serde_json::Value>) -> Vec<(String, String)> {
     let text = |v: &serde_json::Value| match v {
@@ -198,3 +252,7 @@ impl Authenticator for JwtAuthenticator {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "jwt_tests.rs"]
+mod tests;
