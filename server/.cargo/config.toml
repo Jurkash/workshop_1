@@ -1,0 +1,4 @@
+# Dev convenience: sqlx compile-time checked queries connect here (the leohr-rust-dev container).
+# Override by exporting DATABASE_URL, or build without a database with SQLX_OFFLINE=true (uses .sqlx/ data).
+[env]
+DATABASE_URL = "postgres://leohr:leohr@127.0.0.1:55432/leohr_dev"

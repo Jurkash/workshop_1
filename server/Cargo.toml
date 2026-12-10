@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[workspace.dependencies]
+leohr-core = { path = "crates/leohr-core" }
+leohr-promotions = { path = "crates/leohr-promotions" }
+leohr-activities = { path = "crates/leohr-activities" }
+leohr-onboarding-flows = { path = "crates/leohr-onboarding-flows" }
+leohr-onboarding-setup = { path = "crates/leohr-onboarding-setup" }
+leohr-people = { path = "crates/leohr-people" }
+leohr-app = { path = "crates/leohr-app" }
+leohr-testkit = { path = "crates/leohr-testkit" }
+
+anyhow = "1"
+async-trait = "0.1"
+axum = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+form_urlencoded = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+http-body-util = "0.1"
+jsonwebtoken = { version = "10", default-features = false, features = ["use_pem", "rust_crypto"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "webpki-roots"] }
+percent-encoding = "2"
+rand = "0.9"
+reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls-no-provider", "gzip", "brotli", "http2"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "chrono", "json", "macros", "migrate"] }
+testcontainers = { version = "0.27", features = ["reusable-containers"] }
+testcontainers-modules = { version = "0.15", features = ["postgres"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "signal", "sync"] }
+tokio-util = "0.7"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["catch-panic", "compression-full", "fs", "limit", "normalize-path", "set-header", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+# Kept as "unwind" on purpose: a panic inside one request handler is caught by CatchPanicLayer and becomes a 500;
+# with "abort" a single bad request would take the whole server (and every in-flight request) down.
+panic = "unwind"
