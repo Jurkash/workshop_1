@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM onboarding_task_template_suggested_levels WHERE template_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "98bb3fc14bac2c23e836eee6f653381fc3254ae8b57fdd8bf53b5e0a756fb6bd"
+}

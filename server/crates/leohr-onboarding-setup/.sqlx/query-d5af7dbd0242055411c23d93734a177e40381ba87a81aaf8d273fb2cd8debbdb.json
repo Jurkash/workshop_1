@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_task_template_fields\n                    SET sort_order = $2, field_type = $3, label = $4, hint = $5, person_restriction_key = $6\n                  WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5af7dbd0242055411c23d93734a177e40381ba87a81aaf8d273fb2cd8debbdb"
+}

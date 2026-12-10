@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO responsible_role_mappings (role_key, default_employee_id) VALUES ($1, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "651bd6e7f6d2ea7cdbd234db3f60acc8962fed1da3db3058d188e36f892fcd34"
+}

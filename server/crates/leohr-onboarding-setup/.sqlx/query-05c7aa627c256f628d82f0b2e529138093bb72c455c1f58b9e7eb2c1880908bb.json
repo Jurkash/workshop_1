@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_task_templates\n            SET title = $2, phase = $3, milestone_id = $4, responsible_role_key = $5, description = $6,\n                due_offset_days = $7, due_direction = $8, due_anchor = $9, applies_to = $10,\n                updated_at = $11, updated_by = $12\n          WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "05c7aa627c256f628d82f0b2e529138093bb72c455c1f58b9e7eb2c1880908bb"
+}

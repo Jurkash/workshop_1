@@ -13,6 +13,7 @@ pub mod onboarding_settings;
 pub mod onboarding_templates;
 pub mod onboarding_types;
 pub mod ports;
+mod text;
 
 use axum::Router;
 use leohr_core::AppState;

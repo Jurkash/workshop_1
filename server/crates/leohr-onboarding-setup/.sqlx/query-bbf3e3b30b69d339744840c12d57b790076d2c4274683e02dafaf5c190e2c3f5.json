@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.template_id, f.field_type AS \"field_type: TemplateFieldType\",\n                  (SELECT count(*) FROM onboarding_task_template_checklist_items i WHERE i.field_id = f.id)::int\n                    AS \"checklist_item_count!\"\n             FROM onboarding_task_template_fields f\n            ORDER BY f.template_id, f.sort_order, f.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "template_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "field_type: TemplateFieldType",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "checklist_item_count!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "bbf3e3b30b69d339744840c12d57b790076d2c4274683e02dafaf5c190e2c3f5"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_flows\n                (full_name, employment_type, start_date, responsible_person_id, created_at, probation_months,\n                 onboarding_type_id)\n         VALUES ($1, 'FullTime', $2, 'test-responsible', now(), 3, $3) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Date",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a0d6130cf4dc4844e63ab4a610e4a5ba8e43700d44455cbae0bd6b0c63c3a117"
+}

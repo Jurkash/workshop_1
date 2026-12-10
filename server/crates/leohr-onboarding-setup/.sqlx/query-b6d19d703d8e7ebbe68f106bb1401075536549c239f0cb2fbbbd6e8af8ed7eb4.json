@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_type_templates (type_id, template_id, is_enabled)\n         SELECT $1, s.template_id, s.is_enabled FROM UNNEST($2::int[], $3::bool[]) AS s(template_id, is_enabled)\n         ON CONFLICT (type_id, template_id) DO UPDATE SET is_enabled = EXCLUDED.is_enabled",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4Array",
+        "BoolArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b6d19d703d8e7ebbe68f106bb1401075536549c239f0cb2fbbbd6e8af8ed7eb4"
+}

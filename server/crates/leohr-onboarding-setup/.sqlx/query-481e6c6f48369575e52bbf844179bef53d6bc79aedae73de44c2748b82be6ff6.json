@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM onboarding_type_templates x\n                                JOIN onboarding_task_templates tt ON tt.id = x.template_id\n                               WHERE x.type_id = t.id AND x.is_enabled AND tt.is_active) AS \"exists!\"\n                 FROM onboarding_types t WHERE t.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "481e6c6f48369575e52bbf844179bef53d6bc79aedae73de44c2748b82be6ff6"
+}

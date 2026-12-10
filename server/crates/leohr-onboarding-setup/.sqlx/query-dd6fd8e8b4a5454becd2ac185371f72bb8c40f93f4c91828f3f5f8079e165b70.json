@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_task_templates SET is_active = $2, updated_at = $3, updated_by = $4 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Bool",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dd6fd8e8b4a5454becd2ac185371f72bb8c40f93f4c91828f3f5f8079e165b70"
+}

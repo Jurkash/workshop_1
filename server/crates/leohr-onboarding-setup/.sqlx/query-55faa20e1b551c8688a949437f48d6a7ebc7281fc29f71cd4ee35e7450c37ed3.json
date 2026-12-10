@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.name, t.description, t.is_archived,\n                  (SELECT count(*) FROM onboarding_type_templates x\n                     JOIN onboarding_task_templates tt ON tt.id = x.template_id\n                    WHERE x.type_id = t.id AND x.is_enabled AND tt.is_active)::int AS \"enabled_template_count!\",\n                  (SELECT count(*) FROM onboarding_flows f WHERE f.onboarding_type_id = t.id)::int AS \"flow_count!\",\n                  t.updated_at AS last_edited_at\n             FROM onboarding_types t\n            WHERE $1::int IS NULL OR t.id = $1\n            ORDER BY t.is_archived, t.updated_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "is_archived",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "enabled_template_count!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "flow_count!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_edited_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "55faa20e1b551c8688a949437f48d6a7ebc7281fc29f71cd4ee35e7450c37ed3"
+}

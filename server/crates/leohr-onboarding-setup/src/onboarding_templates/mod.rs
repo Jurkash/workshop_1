@@ -1,51 +1,35 @@
-//! The `OnboardingTemplates` slice — port of C# `LeoHR.Server/Features/OnboardingTemplates/` (`OnboardingTemplatesController`).
-//!
-//! **Not ported yet.** The router below is the complete C# route table with each action's policies, answered by
-//! a placeholder (`not_ported`: 401/403 like the real endpoint, then 500). Port action by action, replacing the
-//! placeholder with the real handler. Notes per route: `{x:int}` = route constraint (use
-//! `leohr_core::extract::IntRoute` / `int_constraint`), `[OwnerOrManager]` = also call
-//! `CurrentUser::owner_or_manager`. Layout: `server/ARCHITECTURE.md` (`handlers.rs`, `service.rs`, `dto.rs`,
-//! `internal/`).
+//! The `OnboardingTemplates` slice — port of C# `LeoHR.Server/Features/OnboardingTemplates/`
+//! (`OnboardingTemplatesController`): the task-template library, for onboarding admins only. Deactivating or
+//! deleting a template archives the types it would leave empty (through the `OnboardingTypeArchive` port).
+
+mod dto;
+mod handlers;
+mod internal;
+mod service;
 
 use axum::Router;
 use axum::routing::{get, put};
 use leohr_core::AppState;
-use leohr_core::auth::policy;
-use leohr_core::http::not_ported;
 
 /// The slice's routes; the crate's `router()` puts them behind sign-in.
 pub fn router() -> Router<AppState> {
     Router::new()
-        // GET GetAll; POST Create
         .route(
             "/api/onboarding/templates",
-            get(not_ported::<policy::OnboardingAdmin>).post(not_ported::<policy::OnboardingAdmin>),
+            get(handlers::get_all).post(handlers::create),
         )
-        // GET GetById {id:int}; PUT Update {id:int}; DELETE Delete {id:int}
         .route(
             "/api/onboarding/templates/{id}",
-            get(not_ported::<policy::OnboardingAdmin>)
-                .put(not_ported::<policy::OnboardingAdmin>)
-                .delete(not_ported::<policy::OnboardingAdmin>),
+            get(handlers::get_by_id).put(handlers::update).delete(handlers::delete),
         )
-        // PUT SetStatus {id:int}
-        .route(
-            "/api/onboarding/templates/{id}/status",
-            put(not_ported::<policy::OnboardingAdmin>),
-        )
-        // GET GetArchiveImpact {id:int}
+        .route("/api/onboarding/templates/{id}/status", put(handlers::set_status))
         .route(
             "/api/onboarding/templates/{id}/archive-impact",
-            get(not_ported::<policy::OnboardingAdmin>),
+            get(handlers::get_archive_impact),
         )
-        // GET GetMilestones
-        .route(
-            "/api/onboarding/templates/milestones",
-            get(not_ported::<policy::OnboardingAdmin>),
-        )
-        // GET GetPersonRestrictionOptions
+        .route("/api/onboarding/templates/milestones", get(handlers::get_milestones))
         .route(
             "/api/onboarding/templates/person-restrictions",
-            get(not_ported::<policy::OnboardingAdmin>),
+            get(handlers::get_person_restriction_options),
         )
 }

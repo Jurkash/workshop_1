@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_settings\n            SET days_before_start_to_notify = $2, weekly_digest_enabled = $3, overdue_alerts_enabled = $4,\n                updated_at = $5, updated_by = $6\n          WHERE id = $1\n            AND (days_before_start_to_notify, weekly_digest_enabled, overdue_alerts_enabled) IS DISTINCT FROM ($2, $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Bool",
+        "Bool",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fca9f8c49763913803e86e973e7aecefd66a599b060dfd05072a97c01c2e1d2e"
+}

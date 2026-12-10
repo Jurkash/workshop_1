@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO responsible_positions (position) SELECT * FROM UNNEST($1::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fd5c6e708c5ea9a7d3433ba6f33f7dc3c387983fb53b47bae5e65a61cc2c22fa"
+}

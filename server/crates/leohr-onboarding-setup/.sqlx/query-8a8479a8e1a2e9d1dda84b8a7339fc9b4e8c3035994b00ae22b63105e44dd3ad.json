@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_task_templates\n                (title, phase, milestone_id, responsible_role_key, description, due_offset_days, due_direction,\n                 due_anchor, applies_to, is_active, created_at, created_by_id, updated_at, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, $10, $11, $10, $11) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8a8479a8e1a2e9d1dda84b8a7339fc9b4e8c3035994b00ae22b63105e44dd3ad"
+}

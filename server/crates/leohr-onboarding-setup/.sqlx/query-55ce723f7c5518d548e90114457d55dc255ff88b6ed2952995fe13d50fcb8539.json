@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_types t SET is_archived = true\n              WHERE NOT t.is_archived\n                AND EXISTS (SELECT 1 FROM onboarding_type_templates x\n                              JOIN onboarding_task_templates tt ON tt.id = x.template_id\n                             WHERE x.type_id = t.id AND x.template_id = $1 AND x.is_enabled AND tt.is_active)\n                AND NOT EXISTS (SELECT 1 FROM onboarding_type_templates x\n                                  JOIN onboarding_task_templates tt ON tt.id = x.template_id\n                                 WHERE x.type_id = t.id AND x.template_id <> $1 AND x.is_enabled AND tt.is_active)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "55ce723f7c5518d548e90114457d55dc255ff88b6ed2952995fe13d50fcb8539"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM onboarding_task_template_checklist_items WHERE field_id = $1 AND NOT (id = ANY($2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2ecb24d0cbc78b986f48228dd8c5fa2a0397ef1012ba6609168cb2669c9ff44b"
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT template_id, level AS \"level: Seniority\"\n             FROM onboarding_task_template_suggested_levels\n            ORDER BY template_id, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "template_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "level: Seniority",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8c3e310ba34178d90a87f37c7648ef11de7562cc84b09379cc8fec303cf35cbf"
+}

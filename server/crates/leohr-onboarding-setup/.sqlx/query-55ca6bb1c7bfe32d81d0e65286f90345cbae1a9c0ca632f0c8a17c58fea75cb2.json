@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_task_template_suggested_levels (template_id, level)\n         SELECT $1, level FROM UNNEST($2::text[]) AS l(level)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "55ca6bb1c7bfe32d81d0e65286f90345cbae1a9c0ca632f0c8a17c58fea75cb2"
+}

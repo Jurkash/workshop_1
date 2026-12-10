@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM onboarding_type_templates WHERE type_id = $1 AND NOT (template_id = ANY($2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c302d03e64df3f72b44ae301fdbbfd93e1574f93852d218f596906e716d74c66"
+}

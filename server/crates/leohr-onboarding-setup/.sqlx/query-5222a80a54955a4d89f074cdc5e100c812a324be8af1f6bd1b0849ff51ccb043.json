@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM onboarding_task_templates\n                           WHERE is_active AND phase = $2 AND ($3::int IS NULL OR id <> $3)\n                             AND lower(title) = lower($1)) AS \"taken!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "taken!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5222a80a54955a4d89f074cdc5e100c812a324be8af1f6bd1b0849ff51ccb043"
+}

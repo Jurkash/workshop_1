@@ -1,0 +1,94 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, title, phase AS \"phase: OnboardingPhase\", milestone_id, responsible_role_key, description,\n                  due_offset_days, due_direction AS \"due_direction: DueDirection\", due_anchor AS \"due_anchor: DueAnchor\",\n                  applies_to AS \"applies_to: TemplateAppliesTo\", is_active, updated_at, updated_by\n             FROM onboarding_task_templates\n            WHERE $1::int IS NULL OR id = $1\n            ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "phase: OnboardingPhase",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "milestone_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "responsible_role_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "due_offset_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "due_direction: DueDirection",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "due_anchor: DueAnchor",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "applies_to: TemplateAppliesTo",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "updated_by",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "3ff2a544e4ae3e4893ec894401bc272b968e44c50bd4bfd5bd5f3f52463f3dda"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_task_template_checklist_items (field_id, sort_order, text)\n                     VALUES ($1, $2, $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "10bb7f62180d65171dd4a13fddf7c4a690c5e996da1684ccfb487b485d8bcc9d"
+}

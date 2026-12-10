@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, days_before_start_to_notify, weekly_digest_enabled, overdue_alerts_enabled, probation_months,\n                max_onboarding_hours\n           FROM onboarding_settings LIMIT 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "days_before_start_to_notify",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "weekly_digest_enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "overdue_alerts_enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "probation_months",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "max_onboarding_hours",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "430d725c282fc4cb19b8beabf3028a5cf99dab9c9bb9a9b10a4411e1828f5a48"
+}

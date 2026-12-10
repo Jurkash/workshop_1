@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_settings\n                (id, days_before_start_to_notify, weekly_digest_enabled, overdue_alerts_enabled,\n                 probation_months, max_onboarding_hours, created_at, created_by_id, updated_at, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Bool",
+        "Bool",
+        "Int4",
+        "Int4",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7098b7113d55d97fcd3d6eed6521b473e15dbb06b724a087158a67d1adf8d753"
+}

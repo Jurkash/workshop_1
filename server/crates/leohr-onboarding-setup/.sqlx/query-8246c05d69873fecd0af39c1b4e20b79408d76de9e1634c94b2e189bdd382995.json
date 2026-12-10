@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.name FROM onboarding_types t\n              WHERE NOT t.is_archived\n                AND EXISTS (SELECT 1 FROM onboarding_type_templates x\n                              JOIN onboarding_task_templates tt ON tt.id = x.template_id\n                             WHERE x.type_id = t.id AND x.template_id = $1 AND x.is_enabled AND tt.is_active)\n                AND NOT EXISTS (SELECT 1 FROM onboarding_type_templates x\n                                  JOIN onboarding_task_templates tt ON tt.id = x.template_id\n                                 WHERE x.type_id = t.id AND x.template_id <> $1 AND x.is_enabled AND tt.is_active)\n              ORDER BY t.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8246c05d69873fecd0af39c1b4e20b79408d76de9e1634c94b2e189bdd382995"
+}

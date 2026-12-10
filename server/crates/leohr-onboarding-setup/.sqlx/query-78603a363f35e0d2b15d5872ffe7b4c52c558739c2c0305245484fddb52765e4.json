@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_types (name, description, is_archived, created_at, created_by_id, updated_at, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $4, $5) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Bool",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "78603a363f35e0d2b15d5872ffe7b4c52c558739c2c0305245484fddb52765e4"
+}
