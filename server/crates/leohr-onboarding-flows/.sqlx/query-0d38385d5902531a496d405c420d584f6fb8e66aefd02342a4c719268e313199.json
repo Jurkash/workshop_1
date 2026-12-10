@@ -1,0 +1,94 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.title, t.description, t.phase AS \"phase: OnboardingPhase\", m.name AS milestone_name,\n                  t.due_date, t.done_at, t.started_at, t.flow_id, f.full_name AS flow_full_name,\n                  f.responsible_person_id AS flow_responsible_person_id, t.assignee_id, t.responsible_role_key\n           FROM onboarding_flow_tasks t\n           JOIN onboarding_flows f ON f.id = t.flow_id\n           JOIN onboarding_milestones m ON m.id = t.milestone_id\n           WHERE t.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "phase: OnboardingPhase",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "milestone_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "due_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "done_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "flow_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "flow_full_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "flow_responsible_person_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "assignee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 12,
+        "name": "responsible_role_key",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "0d38385d5902531a496d405c420d584f6fb8e66aefd02342a4c719268e313199"
+}

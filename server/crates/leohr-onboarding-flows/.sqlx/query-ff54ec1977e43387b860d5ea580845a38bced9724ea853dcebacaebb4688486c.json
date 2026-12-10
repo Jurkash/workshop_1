@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.title, t.phase AS \"phase: OnboardingPhase\", t.responsible_role_key, t.due_date, t.flow_id,\n                  f.full_name AS flow_full_name\n           FROM onboarding_flow_tasks t\n           JOIN onboarding_flows f ON f.id = t.flow_id\n           WHERE t.assignee_id IS NULL AND t.done_at IS NULL\n           ORDER BY t.due_date, f.full_name, t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "phase: OnboardingPhase",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "responsible_role_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "due_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "flow_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "flow_full_name",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ff54ec1977e43387b860d5ea580845a38bced9724ea853dcebacaebb4688486c"
+}

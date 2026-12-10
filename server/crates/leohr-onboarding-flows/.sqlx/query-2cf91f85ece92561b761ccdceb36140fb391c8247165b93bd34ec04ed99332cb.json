@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, hint, person_restriction_key FROM onboarding_task_template_fields WHERE id = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "hint",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "person_restriction_key",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "2cf91f85ece92561b761ccdceb36140fb391c8247165b93bd34ec04ed99332cb"
+}

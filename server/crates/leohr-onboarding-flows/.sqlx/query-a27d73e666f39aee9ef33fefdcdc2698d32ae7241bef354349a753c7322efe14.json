@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, field_type AS \"field_type: TemplateFieldType\", label, note_value, person_id, template_field_id\n           FROM onboarding_flow_task_fields\n           WHERE task_id = $1\n           ORDER BY sort_order, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "field_type: TemplateFieldType",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "label",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "note_value",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "person_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "template_field_id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a27d73e666f39aee9ef33fefdcdc2698d32ae7241bef354349a753c7322efe14"
+}

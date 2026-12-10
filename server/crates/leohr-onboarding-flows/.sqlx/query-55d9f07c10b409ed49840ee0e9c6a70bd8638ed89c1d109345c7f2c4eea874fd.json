@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_flow_task_fields SET note_value = $2, person_id = $3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "55d9f07c10b409ed49840ee0e9c6a70bd8638ed89c1d109345c7f2c4eea874fd"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.task_field_id, c.checklist_item_id\n         FROM onboarding_flow_task_checked_items c\n         JOIN onboarding_flow_task_fields f ON f.id = c.task_field_id\n         WHERE f.task_id = $1\n         ORDER BY c.task_field_id, c.checklist_item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_field_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "checklist_item_id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "40d0ac14583351c846ad377c4d26c836b0292340d898c99d718d081ddc48c964"
+}

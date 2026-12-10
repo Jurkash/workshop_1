@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                       SELECT 1 FROM onboarding_flow_tasks t\n                       WHERE t.assignee_id = $1 AND t.done_at IS NULL\n                         AND EXISTS (SELECT 1 FROM onboarding_flow_task_fields f\n                                     WHERE f.task_id = t.id AND f.field_type = $2)\n                   ) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2fa52d99cef97ff17bcdbb5bb6f7237f6643cdfcfba2d38c692f68a33f5d0230"
+}

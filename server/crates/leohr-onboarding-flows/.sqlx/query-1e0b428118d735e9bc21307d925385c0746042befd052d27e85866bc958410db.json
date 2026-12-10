@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM onboarding_flow_task_checked_items WHERE task_field_id = $1 AND checklist_item_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1e0b428118d735e9bc21307d925385c0746042befd052d27e85866bc958410db"
+}

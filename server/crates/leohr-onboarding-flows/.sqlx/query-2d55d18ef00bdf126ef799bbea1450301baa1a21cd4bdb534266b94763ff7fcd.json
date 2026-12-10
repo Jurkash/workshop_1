@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind AS \"kind: OnboardingTaskActivityKind\", from_assignee_id, to_assignee_id, field_label,\n                  checklist_item_text, created_at, created_by_id\n           FROM onboarding_flow_task_activities\n           WHERE task_id = $1\n           ORDER BY created_at DESC, id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind: OnboardingTaskActivityKind",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "from_assignee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "to_assignee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "field_label",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "checklist_item_text",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_by_id",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "2d55d18ef00bdf126ef799bbea1450301baa1a21cd4bdb534266b94763ff7fcd"
+}

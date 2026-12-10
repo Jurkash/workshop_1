@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.title, t.description, t.phase AS \"phase: OnboardingPhase\", t.milestone_id,\n                  t.responsible_role_key, t.due_offset_days, t.due_direction AS \"due_direction: DueDirection\",\n                  t.due_anchor AS \"due_anchor: DueAnchor\", t.applies_to AS \"applies_to: TemplateAppliesTo\"\n           FROM onboarding_task_templates t\n           WHERE t.is_active\n             AND t.id IN (SELECT template_id FROM onboarding_type_templates WHERE type_id = $1 AND is_enabled)\n           ORDER BY t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "phase: OnboardingPhase",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "milestone_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "responsible_role_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "due_offset_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "due_direction: DueDirection",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "due_anchor: DueAnchor",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "applies_to: TemplateAppliesTo",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ac0d4807d37ecefd1b718a144df5109c08c3c4993ab78cb88b59c04c053dd647"
+}

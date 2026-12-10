@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.flow_id, t.title, t.description, t.phase AS \"phase: OnboardingPhase\",\n                  m.name AS milestone_name, t.responsible_role_key, t.assignee_id, t.due_date, t.due_offset_days,\n                  t.due_direction AS \"due_direction: DueDirection\", t.due_anchor AS \"due_anchor: DueAnchor\",\n                  t.done_at, t.started_at\n           FROM onboarding_flow_tasks t\n           JOIN onboarding_milestones m ON m.id = t.milestone_id\n           WHERE t.flow_id = ANY($1)\n           ORDER BY t.flow_id, t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "flow_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "phase: OnboardingPhase",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "milestone_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "responsible_role_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "assignee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "due_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "due_offset_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "due_direction: DueDirection",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "due_anchor: DueAnchor",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 12,
+        "name": "done_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "f2f39c262c0e0f74465f48b85216197cd7ae18f9cf7312e4086bf88609d13f1a"
+}

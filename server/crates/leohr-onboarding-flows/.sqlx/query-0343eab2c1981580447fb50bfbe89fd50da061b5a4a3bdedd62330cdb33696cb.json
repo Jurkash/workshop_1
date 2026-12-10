@@ -1,0 +1,94 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.title, t.phase AS \"phase: OnboardingPhase\", t.due_date, t.done_at, t.started_at,\n                  t.assignee_id, t.responsible_role_key, t.flow_id, f.full_name AS flow_full_name,\n                  f.position AS flow_position, f.start_date AS flow_start_date\n           FROM onboarding_flow_tasks t\n           JOIN onboarding_flows f ON f.id = t.flow_id\n           WHERE ($1::bool OR t.assignee_id = $2 OR ($3::bool AND f.responsible_person_id = $2))\n             AND CASE $4::text\n                   WHEN 'Open' THEN t.done_at IS NULL\n                   WHEN 'Overdue' THEN t.done_at IS NULL AND t.due_date < $5\n                   WHEN 'Done' THEN t.done_at IS NOT NULL\n                   ELSE TRUE\n                 END\n             AND ($6::text IS NULL\n                  OR strpos(lower(t.title), $6) > 0\n                  OR strpos(lower(f.full_name), $6) > 0\n                  OR t.assignee_id = ANY($7::text[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "phase: OnboardingPhase",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "due_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "done_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "assignee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "responsible_role_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "flow_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "flow_full_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "flow_position",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "flow_start_date",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Text",
+        "Bool",
+        "Text",
+        "Date",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "0343eab2c1981580447fb50bfbe89fd50da061b5a4a3bdedd62330cdb33696cb"
+}

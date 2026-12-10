@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_flow_task_checked_items (task_field_id, checklist_item_id) VALUES ($1, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c41e9c94a9f85bead97496d6c4bb9a354bd1446ec616278b7218c6b1846cf8bb"
+}

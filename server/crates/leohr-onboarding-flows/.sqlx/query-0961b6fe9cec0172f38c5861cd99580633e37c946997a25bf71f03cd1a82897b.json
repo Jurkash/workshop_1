@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT f.task_id\n         FROM onboarding_flow_task_fields f\n         JOIN onboarding_flow_tasks t ON t.id = f.task_id\n         WHERE t.flow_id = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0961b6fe9cec0172f38c5861cd99580633e37c946997a25bf71f03cd1a82897b"
+}

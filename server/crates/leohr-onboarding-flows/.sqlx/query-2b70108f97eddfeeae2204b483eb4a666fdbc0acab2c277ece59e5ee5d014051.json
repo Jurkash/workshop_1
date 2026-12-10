@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, template_id, sort_order, field_type AS \"field_type: TemplateFieldType\", label\n           FROM onboarding_task_template_fields\n           WHERE template_id = ANY($1)\n           ORDER BY template_id, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "template_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "sort_order",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "field_type: TemplateFieldType",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "label",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2b70108f97eddfeeae2204b483eb4a666fdbc0acab2c277ece59e5ee5d014051"
+}

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT role_key, default_employee_id FROM responsible_role_mappings",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role_key",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "default_employee_id",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "ca481807c67599e3a8b12f15bc030a321873ea9c9628de1e4f4a9d038e6152c0"
+}

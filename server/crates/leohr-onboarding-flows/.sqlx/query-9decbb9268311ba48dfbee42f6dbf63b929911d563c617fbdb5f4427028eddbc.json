@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT probation_months FROM onboarding_settings",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "probation_months",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9decbb9268311ba48dfbee42f6dbf63b929911d563c617fbdb5f4427028eddbc"
+}

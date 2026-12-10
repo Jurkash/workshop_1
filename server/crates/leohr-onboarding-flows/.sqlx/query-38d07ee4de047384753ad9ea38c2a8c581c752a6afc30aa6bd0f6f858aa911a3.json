@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO onboarding_task_template_fields\n                 (template_id, sort_order, field_type, label, hint, person_restriction_key)\n             VALUES ($1, $2, $3, $4, 'A hint', $5)\n             RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "38d07ee4de047384753ad9ea38c2a8c581c752a6afc30aa6bd0f6f858aa911a3"
+}

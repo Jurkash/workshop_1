@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO responsible_role_mappings (role_key, default_employee_id) VALUES ($1, $2)\n         ON CONFLICT (role_key) DO UPDATE SET default_employee_id = EXCLUDED.default_employee_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "65be041ae0658a7a058f24e22ca68d641da6f8872f76e74d0c43b99a24574114"
+}

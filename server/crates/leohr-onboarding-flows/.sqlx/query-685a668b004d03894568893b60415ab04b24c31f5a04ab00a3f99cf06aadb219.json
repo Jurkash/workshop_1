@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind AS \"kind: OnboardingTaskActivityKind\", field_label, created_by_id, created_at\n           FROM onboarding_flow_task_activities\n           WHERE task_id = $1\n           ORDER BY created_at DESC, id DESC\n           LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind: OnboardingTaskActivityKind",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "field_label",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "created_by_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "685a668b004d03894568893b60415ab04b24c31f5a04ab00a3f99cf06aadb219"
+}

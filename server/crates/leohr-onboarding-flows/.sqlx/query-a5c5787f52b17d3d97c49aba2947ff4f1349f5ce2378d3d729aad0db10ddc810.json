@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE responsible_role_mappings SET default_employee_id = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "a5c5787f52b17d3d97c49aba2947ff4f1349f5ce2378d3d729aad0db10ddc810"
+}

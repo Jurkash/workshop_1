@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_flows\n         SET responsible_person_id = $2, responsible_position = $3, updated_at = $4, updated_by = $5\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e786d8d8fd78d4b77307e5c3c24e6a8a2ea3581ffd28a68be17a8edf368b51be"
+}

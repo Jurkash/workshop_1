@@ -1,0 +1,82 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, full_name, position, employment_type AS \"employment_type: EmploymentType\", start_date,\n                  level AS \"level: Seniority\", responsible_person_id, created_by_id, probation_months,\n                  onboarding_type_id, responsible_position\n           FROM onboarding_flows\n           WHERE $1::int IS NULL OR id = $1\n           ORDER BY start_date DESC, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "full_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "position",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "employment_type: EmploymentType",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "start_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "level: Seniority",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "responsible_person_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_by_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "probation_months",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "onboarding_type_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "responsible_position",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "4365b7705c04e7c12edcecae94c4cd82d0ad9a4013adb2b2bd23772e5d167fc8"
+}

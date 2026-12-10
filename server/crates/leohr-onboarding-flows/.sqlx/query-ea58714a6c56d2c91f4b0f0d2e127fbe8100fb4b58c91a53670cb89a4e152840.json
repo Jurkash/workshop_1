@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE onboarding_flow_tasks SET assignee_id = $2 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ea58714a6c56d2c91f4b0f0d2e127fbe8100fb4b58c91a53670cb89a4e152840"
+}
