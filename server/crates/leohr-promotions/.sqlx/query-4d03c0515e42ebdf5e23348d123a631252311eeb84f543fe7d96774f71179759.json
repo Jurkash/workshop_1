@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotions SET promotion_criteria_id = $1 WHERE id = ANY($2) AND NOT is_deleted",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d03c0515e42ebdf5e23348d123a631252311eeb84f543fe7d96774f71179759"
+}

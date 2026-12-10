@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM promotions\n          WHERE status IN ('InProgress', 'Ready') AND NOT is_deleted AND employee_id = ANY($1)\n          ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cb0ebd2a6aa6821f9b35781e848f38b55f5d2c4973cab8522cfa0a4b8cbb906e"
+}

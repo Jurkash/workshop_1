@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM promotions\n            WHERE employee_id = $1 AND status IN ('InProgress', 'Ready') AND NOT is_deleted",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "04e132f271a10a6a5d0129e283515cdf09b0a1727448b3f4437aa5ade2672f47"
+}

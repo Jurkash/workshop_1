@@ -1,0 +1,106 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.technology AS \"technology: Technology\", c.seniority AS \"seniority: Seniority\",\n                  c.sub_level AS \"sub_level: SubLevel\", c.required_experience,\n                  c.english_level AS \"english_level: EnglishLevel\", c.ke_required AS \"ke_required: KeRequirement\",\n                  c.activities_score, c.is_active, c.created_at, c.updated_at, c.work_experience_from_months,\n                  c.work_experience_to_months, c.required_activity_id, a.name AS \"required_activity_name?\"\n             FROM promotion_criteria c\n             LEFT JOIN activities a ON a.id = c.required_activity_id\n            WHERE c.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "technology: Technology",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "seniority: Seniority",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "sub_level: SubLevel",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "required_experience",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "english_level: EnglishLevel",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "ke_required: KeRequirement",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "activities_score",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "work_experience_from_months",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 12,
+        "name": "work_experience_to_months",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 13,
+        "name": "required_activity_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "required_activity_name?",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "66ded8066ac2698fe6e59eb2aa2f8548eca2b4ce6d0bb3c69a3436c7a0c2b265"
+}

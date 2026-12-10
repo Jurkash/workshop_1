@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotions\n                  SET approved_criteria_labels = ((approved_criteria_labels::jsonb) || '[\"Activity score required\"]'::jsonb)::text,\n                      criteria_overrides = '[{\"Label\":\"Activity score required\",\"Text\":\"Agreed with the manager\"}]',\n                      status = 'Ready'\n                WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "883d40739770bae4d5f5b8443d7ed9c501345e16e791392718a8b35574c9e668"
+}

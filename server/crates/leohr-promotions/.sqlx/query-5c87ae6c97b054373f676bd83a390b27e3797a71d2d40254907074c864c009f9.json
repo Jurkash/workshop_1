@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE employee_activities a\n                SET carried_from_promotion_id = CASE\n                        WHEN a.promotion_id IS NOT NULL AND a.carried_from_promotion_id IS NULL THEN a.promotion_id\n                        ELSE a.carried_from_promotion_id END,\n                    promotion_id = $2, updated_at = $3, updated_by = $4\n              WHERE a.employee_id = $1\n                AND (a.promotion_id IS NULL OR a.promotion_id <> $2)\n                AND ((a.status = 'SelfReported'\n                        AND NOT EXISTS (SELECT 1 FROM promotions p\n                                         WHERE p.id = a.promotion_id AND NOT p.is_deleted\n                                           AND p.status IN ('InProgress', 'Ready')))\n                     OR (a.status = 'Approved' AND a.promotion_id IS NULL AND a.carried_from_promotion_id IS NULL))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5c87ae6c97b054373f676bd83a390b27e3797a71d2d40254907074c864c009f9"
+}

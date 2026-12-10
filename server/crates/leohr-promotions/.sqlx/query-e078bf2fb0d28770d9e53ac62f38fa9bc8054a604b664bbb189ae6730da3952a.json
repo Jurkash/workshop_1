@@ -1,0 +1,148 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, employee_id, from_role, to_role, status AS \"status: PromotionStatus\", created_at, updated_at,\n                  technology AS \"technology: Technology\", reference_date,\n                  approved_criteria_labels AS \"approved_criteria_labels: JsonText<Vec<String>>\",\n                  promotion_holder_id, level_start_date, criteria_verified_at, promotion_criteria_id, is_deleted,\n                  hr_manager, criteria_overrides AS \"criteria_overrides: JsonText<Vec<CriterionOverride>>\",\n                  exception_note, created_by_id, updated_by, email_sent_at, ready_email_sent_at\n             FROM promotions WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "from_role",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "to_role",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "status: PromotionStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "technology: Technology",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "reference_date",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "approved_criteria_labels: JsonText<Vec<String>>",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "promotion_holder_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 11,
+        "name": "level_start_date",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "criteria_verified_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "promotion_criteria_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "is_deleted",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 15,
+        "name": "hr_manager",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 16,
+        "name": "criteria_overrides: JsonText<Vec<CriterionOverride>>",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "exception_note",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 18,
+        "name": "created_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 19,
+        "name": "updated_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "email_sent_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 21,
+        "name": "ready_email_sent_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "e078bf2fb0d28770d9e53ac62f38fa9bc8054a604b664bbb189ae6730da3952a"
+}

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_role FROM promotions\n          WHERE employee_id = $1 AND status = 'Sent' AND NOT is_deleted\n          ORDER BY COALESCE(reference_date, created_at) DESC, id DESC\n          LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "to_role",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "29babf80501906066aef9bf4bfac2d51b2b4479fdcdecbf1bc1e92299ff9ab7a"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotions SET ready_email_sent_at = $2, updated_at = $2, updated_by = $3 WHERE id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a58b10d13e40907f1fd323ea0634252a86ce8a715515b8799c1cac4c610ab636"
+}

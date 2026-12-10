@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotions SET is_deleted = true, updated_at = $2, updated_by = $3 WHERE id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f043303a593122f1dc65bee6bb7094604cc36871935c7116f59937ee75cbca7e"
+}

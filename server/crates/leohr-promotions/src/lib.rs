@@ -10,6 +10,7 @@
 //! Layout and conventions: `server/ARCHITECTURE.md`. One module per C# slice; slices never call each other.
 #![forbid(unsafe_code)]
 
+mod criteria_rows;
 pub mod jobs;
 pub mod knowledge_evaluations;
 pub mod ports;

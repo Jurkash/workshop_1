@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, to_role FROM promotions\n          WHERE promotion_criteria_id IS NULL AND technology = $1 AND ($2 OR status = 'Sent') AND NOT is_deleted",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "to_role",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "2794b6ccae2c812d3472afcfde81e5abfa8fdeef07cb92db1c0a1ed09761f663"
+}

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM promotion_criteria\n                           WHERE id <> $1 AND is_active AND technology = $2 AND seniority = $3\n                             AND sub_level = $4) AS \"x!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7be2a52c61c389e4da685b18ba017c11a6dc88e2c1fe2bb07dca2e12bb29f7e4"
+}

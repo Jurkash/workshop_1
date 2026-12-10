@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotion_criteria SET is_active = false, updated_at = $2 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "78385d12c24fcdaf0c76a1c2e3ade9dff74e0aff903d16d205817ce8c7ca98fe"
+}

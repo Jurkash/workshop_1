@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT subject, body, to_recipients AS \"to_recipients: Vec<RecipientRole>\",\n                      cc_recipients AS \"cc_recipients: Vec<RecipientRole>\"\n               FROM email_templates WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "subject",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "body",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "to_recipients: Vec<RecipientRole>",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 3,
+        "name": "cc_recipients: Vec<RecipientRole>",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "12d5cf2b82caebd73bb0b3fee23a0d1cc841bbc2759a8932152f37918845a8ff"
+}

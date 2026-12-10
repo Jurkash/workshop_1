@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, from_role, to_role, status AS \"status: PromotionStatus\", created_at FROM promotions\n            WHERE employee_id = $1 AND id <> $2 AND status = 'Sent' AND NOT is_deleted\n            ORDER BY created_at DESC, id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "from_role",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "to_role",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "status: PromotionStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b2f612324a6f768685ddf9b5a54951e2d40c0bc6f38883645f06f41caa7bad45"
+}

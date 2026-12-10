@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM promotions\n                           WHERE employee_id = $1 AND status IN ('InProgress', 'Ready') AND NOT is_deleted) AS \"x!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1608a623a19d906ef992629056922cb136f12e9c94ff7cebcee508ad498641e1"
+}

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE knowledge_evaluations\n                SET requested_date = $2, requested_option = $3, comment = $4, updated_at = $5, updated_by = $6\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Date",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b64df9fc8b5cc43677d4928f4141e17f027c2beb2f854adad3e38af2adf0889a"
+}

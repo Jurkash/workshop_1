@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ea.id, ea.employee_id, ea.promotion_id, p.from_role AS \"from_role?\", p.to_role AS \"to_role?\",\n                  a.category AS \"category: ActivityCategory\", a.name,\n                  a.within_period AS \"within_period: ActivityPeriod\",\n                  COALESCE(ea.points_snapshot, a.points) AS \"points!\",\n                  ea.status AS \"status: EmployeeActivityStatus\", ea.accomplished_on, ea.note\n             FROM employee_activities ea\n             JOIN activities a ON a.id = ea.activity_id\n             LEFT JOIN promotions p ON p.id = ea.promotion_id AND NOT p.is_deleted\n            WHERE ea.status = 'SelfReported' AND ea.employee_id = ANY($1)\n            ORDER BY ea.created_at, ea.id\n            LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "from_role?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "to_role?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "category: ActivityCategory",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "within_period: ActivityPeriod",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 8,
+        "name": "points!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "status: EmployeeActivityStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "accomplished_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 11,
+        "name": "note",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "7e4faf2d77a0dfbc28e1384c5b2fbcb517de93ddbe435f1f555633698939b64e"
+}

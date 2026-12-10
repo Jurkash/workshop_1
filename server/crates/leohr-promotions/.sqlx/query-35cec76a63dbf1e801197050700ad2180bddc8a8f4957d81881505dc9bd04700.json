@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO knowledge_evaluations (promotion_id, requested_date, requested_option, comment, status,\n                                            created_by_id, created_at, updated_at, updated_by)\n         VALUES ($1, $2, $3, $4, 'Planned', $5, $6, $6, $5)\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Date",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "35cec76a63dbf1e801197050700ad2180bddc8a8f4957d81881505dc9bd04700"
+}

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_role FROM promotions WHERE employee_id = $1 AND status = 'Sent' AND NOT is_deleted",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "to_role",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d023dcc78b2ff1cfb23770b03241443045c36ffacad60b8f592f3a7baa717a4f"
+}

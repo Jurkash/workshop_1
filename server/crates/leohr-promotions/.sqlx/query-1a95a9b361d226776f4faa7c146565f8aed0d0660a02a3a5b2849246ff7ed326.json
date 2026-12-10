@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotion_criteria SET technology = $2, seniority = $3, sub_level = $4,\n                    work_experience_from_months = $5, work_experience_to_months = $6, required_experience = $7,\n                    english_level = $8, required_activity_id = $9, ke_required = $10, activities_score = $11,\n                    updated_at = $12\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1a95a9b361d226776f4faa7c146565f8aed0d0660a02a3a5b2849246ff7ed326"
+}

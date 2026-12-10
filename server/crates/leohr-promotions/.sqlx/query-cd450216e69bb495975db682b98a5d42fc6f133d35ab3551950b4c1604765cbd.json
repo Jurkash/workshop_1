@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ke.id, ke.promotion_id, p.employee_id, ke.requested_date,\n                  ke.requested_option AS \"requested_option: KnowledgeEvaluationOption\", ke.comment,\n                  ke.conducted_by_id, ke.evaluation_date, ke.status AS \"status: KnowledgeEvaluationStatus\", ke.link\n             FROM knowledge_evaluations ke\n             JOIN promotions p ON p.id = ke.promotion_id AND NOT p.is_deleted\n            WHERE ke.promotion_id = $1\n            ORDER BY ke.id DESC\n            LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "requested_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "requested_option: KnowledgeEvaluationOption",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "comment",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "conducted_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 7,
+        "name": "evaluation_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "status: KnowledgeEvaluationStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "link",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "cd450216e69bb495975db682b98a5d42fc6f133d35ab3551950b4c1604765cbd"
+}

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ke.status AS \"status: KnowledgeEvaluationStatus\"\n             FROM knowledge_evaluations ke\n             JOIN promotions p ON p.id = ke.promotion_id AND NOT p.is_deleted\n            WHERE ke.promotion_id = $1\n            ORDER BY ke.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: KnowledgeEvaluationStatus",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f5fcef264623bc20c48365f1aa45610ee41cfc719b3dfc0dec47e27b37df1fbc"
+}

@@ -1,0 +1,166 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ea.id, ea.employee_id, ea.activity_id, ea.status AS \"status: EmployeeActivityStatus\",\n                  ea.accomplished_on, ea.note, ea.promotion_id, ea.points_snapshot, ea.created_by_id,\n                  ea.approved_by_id, ea.approved_at, ea.created_at, ea.updated_at, ea.updated_by,\n                  ea.approved_by_name, ea.carried_from_promotion_id, ea.planned_at,\n                  a.category AS \"category: ActivityCategory\", a.name,\n                  a.within_period AS \"within_period: ActivityPeriod\", a.points, a.is_active,\n                  a.created_at AS activity_created_at, a.updated_at AS activity_updated_at,\n                  a.technology AS \"technology: Technology\"\n             FROM employee_activities ea\n             JOIN activities a ON a.id = ea.activity_id\n            WHERE ea.promotion_id = $1 AND ea.status = 'Approved'\n            ORDER BY ea.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "activity_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "status: EmployeeActivityStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "accomplished_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "points_snapshot",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "approved_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "approved_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "approved_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "carried_from_promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 16,
+        "name": "planned_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "category: ActivityCategory",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 18,
+        "name": "name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 19,
+        "name": "within_period: ActivityPeriod",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 20,
+        "name": "points",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 21,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 22,
+        "name": "activity_created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 23,
+        "name": "activity_updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 24,
+        "name": "technology: Technology",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "bdae5b3dff605a3378f9c5a2c0726640f351ca5c23ab023cc8461e8807c1fbf0"
+}

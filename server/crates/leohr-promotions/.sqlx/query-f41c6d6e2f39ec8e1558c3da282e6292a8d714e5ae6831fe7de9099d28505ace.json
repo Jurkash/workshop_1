@@ -1,0 +1,132 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO employee_activities (employee_id, activity_id, status, accomplished_on, note, promotion_id,\n                                            points_snapshot, created_by_id, approved_by_id, approved_at, created_at,\n                                            updated_at, updated_by, approved_by_name, carried_from_promotion_id,\n                                            planned_at)\n           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15)\n           RETURNING id, employee_id, activity_id, status AS \"status: EmployeeActivityStatus\", accomplished_on, note,\n                     promotion_id, points_snapshot, created_by_id, approved_by_id, approved_at, created_at, updated_at,\n                     updated_by, approved_by_name, carried_from_promotion_id, planned_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "activity_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "status: EmployeeActivityStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "accomplished_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "points_snapshot",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "approved_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "approved_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "approved_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "carried_from_promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 16,
+        "name": "planned_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Date",
+        "Varchar",
+        "Int4",
+        "Int4",
+        "Varchar",
+        "Varchar",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "f41c6d6e2f39ec8e1558c3da282e6292a8d714e5ae6831fe7de9099d28505ace"
+}

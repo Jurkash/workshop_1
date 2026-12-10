@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT technology AS \"technology: Technology\", seniority AS \"seniority: Seniority\",\n                  sub_level AS \"sub_level: SubLevel\"\n             FROM promotion_criteria\n            WHERE is_active AND ($1::text IS NULL OR technology = $1)\n            ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "technology: Technology",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "seniority: Seniority",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "sub_level: SubLevel",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "055a330742049c245f3ca6f6e4b76513239ca3eff68e55c6952f01e413a0973d"
+}

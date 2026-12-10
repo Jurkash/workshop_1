@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotions SET\n             to_role = CASE WHEN $2 THEN $3 ELSE to_role END,\n             status = CASE WHEN $4 THEN $5 ELSE status END,\n             reference_date = CASE WHEN $6 THEN $7 ELSE reference_date END,\n             approved_criteria_labels = CASE WHEN $8 THEN $9 ELSE approved_criteria_labels END,\n             promotion_holder_id = CASE WHEN $10 THEN $11 ELSE promotion_holder_id END,\n             criteria_verified_at = CASE WHEN $12 THEN $13 ELSE criteria_verified_at END,\n             promotion_criteria_id = CASE WHEN $14 THEN $15 ELSE promotion_criteria_id END,\n             hr_manager = CASE WHEN $16 THEN $17 ELSE hr_manager END,\n             criteria_overrides = CASE WHEN $18 THEN $19 ELSE criteria_overrides END,\n             email_sent_at = CASE WHEN $20 THEN $21 ELSE email_sent_at END,\n             updated_at = $22,\n             updated_by = $23\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Bool",
+        "Varchar",
+        "Bool",
+        "Varchar",
+        "Bool",
+        "Timestamptz",
+        "Bool",
+        "Text",
+        "Bool",
+        "Varchar",
+        "Bool",
+        "Timestamptz",
+        "Bool",
+        "Int4",
+        "Bool",
+        "Varchar",
+        "Bool",
+        "Text",
+        "Bool",
+        "Timestamptz",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d727d9e70c31bbafe6c5e43dc13b22e559ea07912c0d333afbb9bb2528dee999"
+}
