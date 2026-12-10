@@ -14,8 +14,7 @@ use crate::promotions::dto::{PendingApprovalDto, PromotionHistoryItem};
 
 const MAX_PENDING_APPROVALS: i64 = 1000;
 
-/// C# `AppSettingsEntity.DefaultPromotionHolder`.
-pub const DEFAULT_PROMOTION_HOLDER: &str = "sh";
+pub use leohr_core::promotions::DEFAULT_PROMOTION_HOLDER;
 
 /// C# `LoadPendingApprovals`: self-reported records of the given employees, oldest first, at most 1000.
 pub async fn pending_approvals(

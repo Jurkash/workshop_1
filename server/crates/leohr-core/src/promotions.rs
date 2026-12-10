@@ -8,6 +8,10 @@ use crate::email::{Recipient, RecipientRole};
 use crate::employees::EmployeeLookup;
 use crate::entities::PromotionCriteriaEntity;
 
+/// The built-in promotion holder (C# `AppSettingsEntity.DefaultPromotionHolder`): a new settings row starts with it,
+/// and promotions fall back to it when the saved default holder has left.
+pub const DEFAULT_PROMOTION_HOLDER: &str = "sh";
+
 /// What the knowledge-evaluation slice needs to know about a promotion (C# `PromotionKeInfo`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromotionKeInfo {

@@ -65,3 +65,8 @@ strip = true
 # Kept as "unwind" on purpose: a panic inside one request handler is caught by CatchPanicLayer and becomes a 500;
 # with "abort" a single bad request would take the whole server (and every in-flight request) down.
 panic = "unwind"
+
+# Strip only the shipped binary: stripping proc-macro dylibs (sqlx, serde) breaks loading them on current macOS
+# toolchains ("mis-aligned LINKEDIT string pool").
+[profile.release.build-override]
+strip = false

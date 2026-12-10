@@ -14,8 +14,7 @@ use super::dto::{
 
 const MISSING_USER_ID: &str = "The signed-in user has no id.";
 
-/// C# `AppSettingsEntity.DefaultPromotionHolder` — the holder a new settings row starts with.
-pub const DEFAULT_PROMOTION_HOLDER: &str = "sh";
+pub use leohr_core::promotions::DEFAULT_PROMOTION_HOLDER;
 
 /// The user's timeline settings (C# `GetEmployeeHistorySettings`).
 pub async fn get_employee_history_settings(db: &PgPool, user: &CurrentUser) -> AppResult<EmployeeHistorySettingsDto> {
