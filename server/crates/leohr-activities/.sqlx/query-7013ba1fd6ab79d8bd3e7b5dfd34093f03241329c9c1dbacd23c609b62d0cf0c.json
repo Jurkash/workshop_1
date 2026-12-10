@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE promotion_criteria SET is_active = false\n         WHERE technology = $1 AND seniority = 'Lead' AND sub_level = 'None' AND is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7013ba1fd6ab79d8bd3e7b5dfd34093f03241329c9c1dbacd23c609b62d0cf0c"
+}

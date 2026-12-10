@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO employee_activities\n             (employee_id, activity_id, status, accomplished_on, promotion_id, points_snapshot, created_at,\n              carried_from_promotion_id)\n         VALUES ($1, $2, 'Approved', CURRENT_DATE, $3, 5, now(), $4) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b5451bfc6fa89c338700ecac72f334aa5a3274e7d742ca9411c8b5b6c742aabe"
+}

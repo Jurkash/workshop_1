@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE employee_activities a\n             SET activity_id = $2, updated_at = $3, updated_by = $4\n             WHERE a.activity_id = $1 AND a.activity_id <> $2\n               AND a.status IN ('Planned', 'SelfReported')\n               AND NOT EXISTS (SELECT 1 FROM promotions p\n                               WHERE p.id = a.promotion_id AND NOT p.is_deleted AND p.status = 'Sent')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a663ffe7b97a4e01c6073c7b057ee622e16f8738c5f3ab7ec5c8f5554a696c94"
+}

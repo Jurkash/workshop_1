@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE employee_activities\n         SET activity_id = $2, status = $3, accomplished_on = $4, note = $5, points_snapshot = $6,\n             approved_by_id = $7, approved_by_name = $8, approved_at = $9, planned_at = $10,\n             updated_at = $11, updated_by = $12\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Varchar",
+        "Date",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "60386cb7c37f67f4f51396a4d50a44329b673bd473560630b80a5185f2f36b4c"
+}

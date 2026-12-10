@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE employee_activities SET status = 'SelfReported' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "232b6e83e8c3a400859932ccef973f960878a2a037bf1c5558acac8cb3b9a9b3"
+}

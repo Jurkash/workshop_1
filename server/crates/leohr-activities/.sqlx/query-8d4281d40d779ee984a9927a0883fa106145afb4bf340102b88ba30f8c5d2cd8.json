@@ -1,0 +1,135 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ea.id, ea.employee_id, ea.activity_id, ea.status AS \"status: EmployeeActivityStatus\",\n                  ea.accomplished_on, ea.note, ea.promotion_id, ea.points_snapshot, ea.created_by_id,\n                  ea.approved_by_id, ea.approved_by_name, ea.approved_at, ea.created_at, ea.updated_at, ea.planned_at,\n                  act.points AS \"activity_points!\",\n                  p.status AS \"promotion_status?: PromotionStatus\", p.from_role AS \"from_role?\", p.to_role AS \"to_role?\"\n           FROM employee_activities ea\n           JOIN activities act ON act.id = ea.activity_id\n           LEFT JOIN promotions p ON p.id = ea.promotion_id AND NOT p.is_deleted\n           WHERE ea.carried_from_promotion_id IS NULL\n             AND ($1::int IS NULL OR ea.id = $1)\n             AND ($2::text IS NULL OR ea.employee_id = $2)\n             AND ($3::int IS NULL OR ea.activity_id = $3)\n             AND ($4::text IS NULL OR ea.status = $4)\n             AND ($5::text IS NULL OR (ea.approved_by_id IS NULL AND ea.approved_by_name = $5))\n           ORDER BY CASE WHEN $6 THEN NULL ELSE ea.created_at END DESC, ea.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "activity_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "status: EmployeeActivityStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 4,
+        "name": "accomplished_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "promotion_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "points_snapshot",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 9,
+        "name": "approved_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 10,
+        "name": "approved_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "approved_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "planned_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "activity_points!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 16,
+        "name": "promotion_status?: PromotionStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 17,
+        "name": "from_role?",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 18,
+        "name": "to_role?",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int4",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8d4281d40d779ee984a9927a0883fa106145afb4bf340102b88ba30f8c5d2cd8"
+}

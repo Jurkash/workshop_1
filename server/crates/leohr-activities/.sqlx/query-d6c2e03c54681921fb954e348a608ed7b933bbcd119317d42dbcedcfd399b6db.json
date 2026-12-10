@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT status AS \"status: EmployeeActivityStatus\", created_by_id, carried_from_promotion_id\n           FROM employee_activities WHERE id = $1 AND promotion_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: EmployeeActivityStatus",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "created_by_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "carried_from_promotion_id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "d6c2e03c54681921fb954e348a608ed7b933bbcd119317d42dbcedcfd399b6db"
+}

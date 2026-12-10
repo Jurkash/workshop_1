@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM employee_activities\n               WHERE employee_id = $1 AND activity_id = $2 AND carried_from_promotion_id IS NULL\n                 AND ($3::timestamptz IS NULL OR created_at >= $3)\n           ) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2a7c840e8a3d14a63748e27ca47401994d1e5b977b12823bf347d0c7975c7d10"
+}

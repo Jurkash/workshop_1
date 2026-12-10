@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO promotions (employee_id, from_role, to_role, status, created_at, promotion_holder_id)\n         VALUES ($1, 'Junior', 'Strong Junior', $2, now(), '') RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e6b50ddb387b3eaed91ddab15dfdd293191f4550906f461259314323fb893dec"
+}

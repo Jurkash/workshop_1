@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ea.id, ea.activity_id, act.name AS activity_name, ea.accomplished_on, ea.points_snapshot, ea.note,\n                  (p.id IS NULL OR p.status <> 'Sent') AS \"editable!\"\n           FROM employee_activities ea\n           JOIN activities act ON act.id = ea.activity_id\n           LEFT JOIN promotions p ON p.id = ea.promotion_id AND NOT p.is_deleted\n           WHERE ea.approved_by_id IS NULL AND ea.approved_by_name = $1 AND ea.carried_from_promotion_id IS NULL\n             AND ea.employee_id = $2\n             AND ($3::int IS NULL OR ea.activity_id = $3)\n             AND ($4::date IS NULL OR ea.accomplished_on = $4)\n           ORDER BY ea.accomplished_on, ea.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "activity_id",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "activity_name",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "accomplished_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "points_snapshot",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "editable!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "73343a24a0455056ce2dcc8010c3ca9581d0d8516433c681c309efbc46380bb0"
+}

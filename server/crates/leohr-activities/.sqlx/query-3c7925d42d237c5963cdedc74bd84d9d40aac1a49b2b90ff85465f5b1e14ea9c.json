@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE employee_activities SET points_snapshot = 3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c7925d42d237c5963cdedc74bd84d9d40aac1a49b2b90ff85465f5b1e14ea9c"
+}

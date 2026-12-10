@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO promotion_criteria\n             (technology, seniority, sub_level, english_level, ke_required, is_active, created_at, updated_at,\n              required_activity_id)\n         VALUES ($1, 'Lead', 'None', 'Advanced', 'None', true, now(), now(), $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6921c0d423428e0b5c5997f7b9b34ef05cee8adc881e9feb9ba158e22aa55af"
+}

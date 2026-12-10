@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT required_activity_id AS \"id!\"\n           FROM promotion_criteria WHERE is_active AND required_activity_id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "8b6a263745b2ea9d001733af3d0ddcd07b3cbabe15d6ba180ec0741a6485b677"
+}
