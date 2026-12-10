@@ -79,7 +79,7 @@ impl SmtpEmailTransport {
 
     fn build(&self, email: &OutgoingEmail, to: &[String], cc: &[String]) -> Result<Message, AppError> {
         let invalid = |e: &dyn std::fmt::Display| {
-            tracing::error!(error = %e, subject = %email.subject, "Failed to build email");
+            tracing::error!(error = %e, "Failed to build email");
             AppError::generic(FAILED)
         };
         let mut builder = Message::builder()
@@ -136,11 +136,15 @@ impl EmailTransport for SmtpEmailTransport {
                 cc.into_iter().partition(|a| allowed.contains(&a.to_lowercase()));
             let dropped: Vec<String> = dropped_to.into_iter().chain(dropped_cc).collect();
             if !dropped.is_empty() {
-                tracing::info!(dropped = %dropped.join(", "), subject = %email.subject, "Email whitelist active — dropping non-whitelisted recipients");
+                // Counts only: addresses and subjects identify people (logs carry ids, never personal data).
+                tracing::info!(
+                    dropped = dropped.len(),
+                    "Email whitelist active — dropping non-whitelisted recipients"
+                );
             }
             // CC alone is never sent: the body is written for the To recipient.
             if kept_to.is_empty() {
-                tracing::info!(subject = %email.subject, "Email whitelist active — no whitelisted To recipients; skipping send.");
+                tracing::info!("Email whitelist active — no whitelisted To recipients; skipping send.");
                 return Ok(());
             }
             (to, cc) = (kept_to, kept_cc);
@@ -149,7 +153,7 @@ impl EmailTransport for SmtpEmailTransport {
         match self.mailer.send(message).await {
             Ok(_) => Ok(()),
             Err(e) => {
-                tracing::error!(error = %e, recipients = %to.join(", "), cc_count = cc.len(), subject = %email.subject, "Failed to send email");
+                tracing::error!(error = %e, to_count = to.len(), cc_count = cc.len(), "Failed to send email");
                 Err(if is_transient(&e) {
                     AppError::service_unavailable(UNAVAILABLE)
                 } else {

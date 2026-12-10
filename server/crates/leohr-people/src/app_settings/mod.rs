@@ -1,29 +1,28 @@
-//! The `AppSettings` slice — port of C# `LeoHR.Server/Features/AppSettings/` (`AppSettingsController`).
+//! The `AppSettings` slice — port of C# `LeoHR.Server/Features/AppSettings/` (`AppSettingsController`,
+//! `AppSettingsService`).
 //!
-//! **Not ported yet.** The router below is the complete C# route table with each action's policies, answered by
-//! a placeholder (`not_ported`: 401/403 like the real endpoint, then 500). Port action by action, replacing the
-//! placeholder with the real handler. Notes per route: `{x:int}` = route constraint (use
-//! `leohr_core::extract::IntRoute` / `int_constraint`), `[OwnerOrManager]` = also call
-//! `CurrentUser::owner_or_manager`. Layout: `server/ARCHITECTURE.md` (`handlers.rs`, `service.rs`, `dto.rs`,
-//! `internal/`).
+//! Per-user settings of HR staff (`app_settings`, keyed by the token's `sub`): which optional changes employee
+//! timelines show, and the default holder of new promotions. Every route needs `Manage`.
+
+mod dto;
+mod handlers;
+mod service;
 
 use axum::Router;
 use axum::routing::get;
 use leohr_core::AppState;
-use leohr_core::auth::policy;
-use leohr_core::http::not_ported;
+
+pub use service::DEFAULT_PROMOTION_HOLDER;
 
 /// The slice's routes; the crate's `router()` puts them behind sign-in.
 pub fn router() -> Router<AppState> {
     Router::new()
-        // GET GetEmployeeHistorySettings; PUT SaveEmployeeHistorySettings
         .route(
             "/api/settings/employee-history",
-            get(not_ported::<policy::Manage>).put(not_ported::<policy::Manage>),
+            get(handlers::get_employee_history_settings).put(handlers::save_employee_history_settings),
         )
-        // GET GetPromotionDefaultHolder; PUT SavePromotionDefaultHolder
         .route(
             "/api/settings/promotion-default-holder",
-            get(not_ported::<policy::Manage>).put(not_ported::<policy::Manage>),
+            get(handlers::get_promotion_default_holder).put(handlers::save_promotion_default_holder),
         )
 }

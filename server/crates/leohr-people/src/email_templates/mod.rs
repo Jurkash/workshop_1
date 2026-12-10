@@ -1,26 +1,26 @@
-//! The `EmailTemplates` slice — port of C# `LeoHR.Server/Features/EmailTemplates/` (`EmailTemplatesController`).
+//! The `EmailTemplates` slice — port of C# `LeoHR.Server/Features/EmailTemplates/` (`EmailTemplatesController`,
+//! `EmailTemplatesService`).
 //!
-//! **Not ported yet.** The router below is the complete C# route table with each action's policies, answered by
-//! a placeholder (`not_ported`: 401/403 like the real endpoint, then 500). Port action by action, replacing the
-//! placeholder with the real handler. Notes per route: `{x:int}` = route constraint (use
-//! `leohr_core::extract::IntRoute` / `int_constraint`), `[OwnerOrManager]` = also call
-//! `CurrentUser::owner_or_manager`. Layout: `server/ARCHITECTURE.md` (`handlers.rs`, `service.rs`, `dto.rs`,
-//! `internal/`).
+//! HR edits the subject, body and recipient roles of the emails LeoHR sends (`email_templates`, seeded by
+//! migrations); the catalog in `leohr_core::email::catalog` fixes each template's category, format, placeholders
+//! and allowed roles. Every route needs `Manage`.
+
+mod dto;
+mod handlers;
+mod service;
 
 use axum::Router;
 use axum::routing::get;
 use leohr_core::AppState;
-use leohr_core::auth::policy;
-use leohr_core::http::not_ported;
+
+pub use dto::{EmailTemplateResponse, EmailTemplateSettingsResponse};
 
 /// The slice's routes; the crate's `router()` puts them behind sign-in.
 pub fn router() -> Router<AppState> {
     Router::new()
-        // GET GetByCategory
-        .route("/api/email-templates", get(not_ported::<policy::Manage>))
-        // GET GetById; PUT Update
+        .route("/api/email-templates", get(handlers::get_by_category))
         .route(
             "/api/email-templates/{id}",
-            get(not_ported::<policy::Manage>).put(not_ported::<policy::Manage>),
+            get(handlers::get_by_id).put(handlers::update),
         )
 }

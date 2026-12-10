@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT show_manager, show_mentor, show_employment FROM app_settings WHERE user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "show_manager",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 1,
+        "name": "show_mentor",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "show_employment",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "93d4d11963e47448b34ce6eb041c93df76ccda5f4337ce20df0d407d4589a9f9"
+}

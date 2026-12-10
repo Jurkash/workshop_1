@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO employee_extensions (employee_id, level_start_date) VALUES ($1, $2)\n         ON CONFLICT (employee_id) DO UPDATE SET level_start_date = EXCLUDED.level_start_date",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f9e713f5ecbc75ad9819fdb48b8d1c08dfe0d0a1b8b78568cc3916ef0f32ff1c"
+}

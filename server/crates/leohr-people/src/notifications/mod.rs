@@ -1,21 +1,21 @@
-//! The `Notifications` slice — port of C# `LeoHR.Server/Features/Notifications/` (`NotificationsController`).
+//! The `Notifications` slice — port of C# `LeoHR.Server/Features/Notifications/` (`NotificationsController`,
+//! `NotificationsService`).
 //!
-//! **Not ported yet.** The router below is the complete C# route table with each action's policies, answered by
-//! a placeholder (`not_ported`: 401/403 like the real endpoint, then 500). Port action by action, replacing the
-//! placeholder with the real handler. Notes per route: `{x:int}` = route constraint (use
-//! `leohr_core::extract::IntRoute` / `int_constraint`), `[OwnerOrManager]` = also call
-//! `CurrentUser::owner_or_manager`. Layout: `server/ARCHITECTURE.md` (`handlers.rs`, `service.rs`, `dto.rs`,
-//! `internal/`).
+//! Other internal apps (e.g. the English app) report employee events with a client-credentials token holding the
+//! `leohr.integrations` scope; LeoHR emails the employee from the event type's HR-editable template.
+
+mod dto;
+mod handlers;
+mod service;
 
 use axum::Router;
 use axum::routing::post;
 use leohr_core::AppState;
-use leohr_core::auth::policy;
-use leohr_core::http::not_ported;
+
+pub use dto::{EmployeeEventRequest, EmployeeEventType, EventParameters};
+pub use service::handle_employee_event;
 
 /// The slice's routes; the crate's `router()` puts them behind sign-in.
 pub fn router() -> Router<AppState> {
-    Router::new()
-        // POST ReportEmployeeEvent
-        .route("/api/integrations/events", post(not_ported::<policy::Integrations>))
+    Router::new().route("/api/integrations/events", post(handlers::report_employee_event))
 }

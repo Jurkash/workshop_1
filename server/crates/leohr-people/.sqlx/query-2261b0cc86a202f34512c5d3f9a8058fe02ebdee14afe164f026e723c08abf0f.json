@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_templates\n         SET subject = $2, body = $3,\n             to_recipients = COALESCE($4, to_recipients), cc_recipients = COALESCE($5, cc_recipients)\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2261b0cc86a202f34512c5d3f9a8058fe02ebdee14afe164f026e723c08abf0f"
+}

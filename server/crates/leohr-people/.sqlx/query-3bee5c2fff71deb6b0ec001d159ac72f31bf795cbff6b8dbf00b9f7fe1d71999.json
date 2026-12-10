@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT user_id, show_employment, show_manager, show_mentor, promotion_default_holder\n         FROM app_settings WHERE user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 1,
+        "name": "show_employment",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "show_manager",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "show_mentor",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "promotion_default_holder",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3bee5c2fff71deb6b0ec001d159ac72f31bf795cbff6b8dbf00b9f7fe1d71999"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO app_settings (user_id, show_employment, show_manager, show_mentor, promotion_default_holder)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (user_id) DO UPDATE SET show_employment = EXCLUDED.show_employment,\n             show_manager = EXCLUDED.show_manager, show_mentor = EXCLUDED.show_mentor",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "33cc432612d6b5d51e518b0ad22253c004b5e00a7230b718fb56820edbf027ff"
+}

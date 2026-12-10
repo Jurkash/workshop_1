@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO employee_extensions (employee_id, pdp_url) VALUES ($1, $2)\n         ON CONFLICT (employee_id) DO UPDATE SET pdp_url = EXCLUDED.pdp_url",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "910db44ce841bc8bc09700ea90079c8428657ed764de36b27063e05552963b1f"
+}

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COALESCE(reference_date, created_at) AS \"completed_on!\", from_role, to_role, hr_manager\n           FROM promotions\n           WHERE employee_id = $1 AND status = $2 AND NOT is_deleted\n           ORDER BY COALESCE(reference_date, created_at), id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "completed_on!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 1,
+        "name": "from_role",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 2,
+        "name": "to_role",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "hr_manager",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "b98dc11291473103f46382604de51766f5311e47714fde0bbef44089e6917710"
+}
