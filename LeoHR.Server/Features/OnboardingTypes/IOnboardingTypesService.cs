@@ -12,6 +12,8 @@ public interface IOnboardingTypesService
 
     Task<Result<OnboardingTypeDetailDto>> GetById(int id);
 
+    Task<Result<List<TypeFlowDto>>> GetFlows(int id);
+
     Task<Result<OnboardingTypeDto>> Create(SaveTypeRequest request);
 
     Task<Result<OnboardingTypeDto>> Update(int id, SaveTypeRequest request);
