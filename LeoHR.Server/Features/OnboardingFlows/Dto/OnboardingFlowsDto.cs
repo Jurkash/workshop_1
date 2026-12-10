@@ -87,6 +87,13 @@ public record CreateOnboardingFlowRequest(
     List<int>? OptionalTemplateIds
 );
 
+public record StartingSoonFlowDto(
+    int Id,
+    string FullName,
+    DateOnly StartDate,
+    string? ResponsiblePersonName
+);
+
 public record UnassignedTaskDto(
     int TaskId,
     string Title,
