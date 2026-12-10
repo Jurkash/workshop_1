@@ -19,6 +19,12 @@ public record KnowledgeEvaluationDto(
     string? Link
 );
 
+public record OverdueKnowledgeEvaluationDto(
+    int Id,
+    string EmployeeName,
+    DateOnly EvaluationDate
+);
+
 public record RequestKnowledgeEvaluationRequest(
     DateOnly RequestedDate,
     KnowledgeEvaluationOption RequestedOption,

@@ -14,6 +14,8 @@ public interface IOnboardingFlowsService
 
     Task<Result<OnboardingFlowDto>> GetById(int id);
 
+    Task<List<StartingSoonFlowDto>> GetStartingSoon(DateOnly today);
+
     Task<Result> ChangeResponsible(int id, ChangeResponsibleRequest request);
 
     Task<Result<OnboardingFlowDto>> CreateFlow(CreateOnboardingFlowRequest request);
