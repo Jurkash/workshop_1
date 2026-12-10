@@ -1,7 +1,7 @@
 # LeoHR — Project context for AI
 
 The enforced rules are in [`CLAUDE.md`](../CLAUDE.md) (every change) and [`.claude/rules/`](../.claude/rules/) (one
-file per area: backend, frontend, promotions, onboarding, employee data, CI and tests). Read `CLAUDE.md` and the rule
+file per area: backend and frontend rules and recipes, promotions, onboarding, employee data, CI and tests). Read `CLAUDE.md` and the rule
 file for the area you are changing before writing code. Where this file disagrees with them, they win. How the system works: [`README.md`](../README.md) (domain model) and
 [`LeoHR.Server/README.md`](../LeoHR.Server/README.md) (backend guide).
 

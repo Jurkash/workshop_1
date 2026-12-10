@@ -35,6 +35,20 @@ policies in `Shared/Extensions/Authentication/Policies.cs` (`Default` is also th
 
 ## Domain model
 
+LeoHR replaces spreadsheets and manual HR workflows with one app. It reads people data from the company's Employee
+API and adds HR-owned processes on top; it never edits employees, positions or managers.
+
+| Domain | Business purpose | Backend slices |
+|---|---|---|
+| **Promotions & activities** | Every active employee works toward the next level of their technology track by collecting activity points and meeting criteria; HR approves and sends the promotion. | `Promotions`, `PromotionCriteria`, `Activities`, `EmployeeActivities`, `KnowledgeEvaluations` |
+| **Employees** | HR's view of employee records, history and level start; birthdays. | `Employees` |
+| **Onboarding** | HR creates an onboarding *flow* for a new hire from an onboarding *type*; the flow generates dated tasks for responsible people. | `OnboardingFlows`, `OnboardingTypes`, `OnboardingTemplates`, `OnboardingSettings` |
+| **Notifications** | Other internal apps report employee events (e.g. English level changed); LeoHR emails the employee and their HR manager. | `Notifications` (+ `IntegrationsController`) |
+| **Admin** | HR-editable email templates, app settings, feature flags. | `EmailTemplates`, `AppSettings`, `FeatureFlags` |
+
+**Recurring principle:** anything a past decision depended on is *snapshotted or versioned*, never recomputed from
+live data. And what can be computed on read (statuses, counts) is *derived, never stored*.
+
 ### Activities and promotions
 
 - **Activity** (`ActivityEntity`) — a catalogue entry an employee can complete for points toward a
@@ -106,7 +120,68 @@ What follows:
   path on the flag alone, because that blocks adopted activities too.
 - A change that turns an adopted activity back into an editable one must clear the flag.
 
+### Sending a promotion
+
+`PromotionsService.SendPromotionEmail` is the one irreversible step, built to survive double clicks and partial
+failures:
+
+1. Locks the row (`SELECT … FOR UPDATE` in a transaction), so a second click waits and then sees `Sent`.
+2. Re-checks criteria and points live (`criteriaTicks.SyncScore`); a stored `Ready` alone isn't trusted.
+3. Blocks while a knowledge evaluation is `Planned`.
+4. Sends the email once: `EmailSentAt` is committed first, so a retry only finishes the bookkeeping.
+5. `MarkSent`: status `Sent`, `ReferenceDate = now`, snapshots the HR manager, and moves the employee's level start
+   to now, in the same transaction (the next promotion snapshots it).
+6. Creates the next promotion straight away (`PromotionCreation.CreateNext`).
+
+`Ready` is never set by hand: `PromotionRules.SyncStatus` flips it whenever every required criterion is met.
+
+### Knowledge evaluation
+
+A technical exam attached to a promotion, behind the `KnowledgeEvaluation` feature flag (**off in Production**).
+Status `Planned → Successful | Unsuccessful`; requested `OnDate` or `AnyTimeAfter` a date; criteria can require a
+level (`KeRequirement`). A `Planned` evaluation blocks sending the promotion.
+
+### Onboarding
+
+- **Onboarding type** (`OnboardingTypeEntity`): a named set of task templates enabled for a kind of hire. It can be
+  archived. An active type needs at least one enabled, active template. An archived type can't be duplicated;
+  duplicates get `(copy)`, `(copy 2)`… names. Template and flow counts are computed on every read
+  (`OnboardingTypesService.ToDto`).
+- **Task template** (`OnboardingTaskTemplateEntity`): the library item, with a phase, a responsible role, a due
+  offset relative to an anchor (`DueOffsetDays` + `DueDirection` + `DueAnchor`), `AppliesTo`, suggested seniority
+  levels, fields and checklists. Templates are `AllHires` (always included) or `Optional` (HR picks them in the
+  wizard). Phases run `BeforeFirstDay → FirstDay → FirstWeek → SecondWeek → FirstMonth → ThirdMonth`; field types are
+  `Note`, `Checklist`, `EmployeePicker`.
+- **Flow** (`OnboardingFlowEntity`): one new hire's onboarding, with full name, position, employment type,
+  `StartDate`, level, the responsible HR person and the type it came from (`OnboardingTypeId`, null for flows older
+  than types). `ProbationMonths` is copied from settings at creation, so later settings changes don't move existing
+  flows.
+- **Task generation** (`OnboardingFlows/FlowTaskGeneration.cs`) runs when the flow is created, per template:
+  - Due date = anchor ± `DueOffsetDays`, where the anchor is `StartDate` or the end of probation
+    (`StartDate + ProbationMonths`). A date landing on Saturday moves to Friday, Sunday to Monday.
+  - Assignee = the flow's responsible HR person if they hold the template's role; otherwise the role's default
+    person from settings; otherwise unassigned (the flow shows as `CreatedUnresolved` and the task appears under
+    "Unassigned tasks").
+  - Title, description, phase, milestone, due rule and fields are copied onto the task, so later template edits
+    don't change running flows.
+- **Flow tasks** then live on their own. Every change is logged as an `OnboardingFlowTaskActivityEntity`. Flow status
+  (`Created`, `CreatedUnresolved`, `Completed`) and task status (`NotStarted`, `InProgress`, `Done`) are derived,
+  never stored.
+- **Responsible roles** are a fixed code list (`Shared/Onboarding/OnboardingRoles.cs`): HR Manager, HR Assistant,
+  Office manager, System Administrator, Assistant accountant, English Teacher. A role is matched to a person by exact
+  job title from the Employee API. Settings give each role a default person.
+- **Settings** (HR-editable): role defaults; allowed responsible positions (who may own a flow); reminders (notify
+  7, 14 or 30 days before start, weekly digest, overdue alerts); phases (probation of 1, 3 or 6 months, maximum
+  onboarding hours). Allowed values are enforced with `[AllowedValues]` on the request.
+- **Who sees what:** onboarding HR (write) manage flows; onboarding admins also change the responsible person and
+  admin-only settings; task assignees see and work on their own tasks ("My tasks").
+
 ### Onboarding flow warnings
+
+Warnings are computed on read, only for open flows: `ResponsibleInactive`, `ResponsiblePositionChanged` (the owner
+moved to a position that isn't allowed), `ResponsiblePositionNotAllowed`, `RoleDefaultInactive` (a role's default
+person left). HR fixes them with "change responsible" (admins) or "recheck assignments".
+
 
 "This flow needs attention" is computed in one place: `FlowWarnings.Build(flow, isCompleted, context)`, with the
 context from `OnboardingFlowData.LoadWarningContext()`. The flows list and flow detail (`warnings` on

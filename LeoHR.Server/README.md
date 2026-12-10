@@ -2,7 +2,7 @@
 
 This document explains **how the backend is organized, why, and how to add new code**.
 
-If you just want the rules, see `.claude/rules/backend.md` (and `CLAUDE.md` at the repo root for the rules every change follows).
+If you just want the rules, see `.claude/rules/backend.md` (and `CLAUDE.md` at the repo root for the rules every change follows). For "how do we usually solve X, and which file do I copy", see `.claude/rules/backend-recipes.md`.
 
 ---
 
@@ -396,6 +396,27 @@ template (decided in IPR-4091). Consequences:
 
 All templates live in `email_templates` and HR can edit them. To add an event type, add a value to `EmployeeEventType`,
 a branch in `NotificationsService.HandleEmployeeEvent`, a template seeded by a raw-SQL migration, and a row to the table above.
+
+---
+
+## Access model
+
+Auth is OIDC against Leobit IdentityServer (`test.identity.leobit.co` / `identity.leobit.co`); the SPA uses
+`angular-oauth2-oidc`, the API uses JwtBearer. Policies live in `Shared/Extensions/Authentication/Policies.cs` and are
+registered in `Program.cs`:
+
+| Policy | Meaning / typical use |
+|---|---|
+| `Default` | Any authenticated user. Also the **fallback** policy: an endpoint without `[Authorize]` is still protected. |
+| `ManageRead` / `Manage` / `ManageAdmin` | Promotions & activities: read / write / admin (e.g. criteria editing). |
+| `OnboardingTasks` | Can read onboarding **or** has tasks assigned: the "My tasks" area. |
+| `OnboardingWrite` | Onboarding HR. Applied at controller level on onboarding controllers. |
+| `OnboardingAdmin` | The `LeoHROnboarding` claim with `ReadWrite`. Added per action for admin-only operations. |
+| `Integrations` | Machine clients with scope `leohr.integrations` (`POST api/integrations/events`). |
+
+A controller-level and an action-level `[Authorize]` **both** apply. "Controller = `OnboardingWrite`, action adds
+`OnboardingAdmin`" is how admin-only onboarding endpoints are built (`OnboardingFlowsController.ChangeResponsible`).
+Finer per-record checks (assignee versus admin) live in small static helpers such as `OnboardingFlows/TaskAccess.cs`.
 
 ---
 

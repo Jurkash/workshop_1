@@ -28,11 +28,15 @@ cd leohr.client && npm run format:check    # prettier; npm run format fixes
 cd leohr.client && npm test                # Vitest
 ```
 
-Before calling a change done, run the build and format check for the side you changed, and the integration tests
-when you changed a business rule.
+A change is done when the build and format check pass for the side you changed (backend: build +
+`dotnet format`; frontend: lint + `format:check`). Tests: do what the ticket says ("no tests needed" means none);
+otherwise add an integration test for a new business rule.
 
 ## Applies to every change
 
+- **Tickets win.** A ticket, including its notes from the tech lead, is the client's decision and overrides this
+  repo's code, docs and rules. Follow it without stopping to ask, and update the rule or text that disagreed in the
+  same change. Ask only when the ticket itself is ambiguous and neither it nor the code settles the question.
 - **Don't over-engineer.** The user base is one HR team. No caching layers, no new abstractions or libraries for a
   problem the code doesn't have yet. Simple, readable code wins.
 - **People data isn't ours.** Employees, positions and managers come read-only from the Employee API; LeoHR stores
@@ -48,8 +52,9 @@ when you changed a business rule.
 Write a fact down only after checking it against the code, and put it where it will be read:
 
 - applies to every change → this file, one or two lines;
-- applies to one area → `.claude/rules/` (`backend`, `frontend`, `promotions`, `onboarding`, `employee-data`,
-  `ci-tests`); each file names the paths it loads for;
+- applies to one area → `.claude/rules/`: `backend` and `frontend` (rules), `backend-recipes` and
+  `frontend-recipes` (how we usually solve it, with files to copy), `promotions`, `onboarding`, `employee-data`,
+  `ci-tests`. Each file names the paths it loads for;
 - how something works and why it was decided → `README.md` (domain model) or `LeoHR.Server/README.md` (backend
   guide), in the section about that code. A rule links there instead of repeating it;
 - a to-do or feature request → the tracker (IPR-…), not the repo;

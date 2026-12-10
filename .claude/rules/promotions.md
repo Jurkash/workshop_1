@@ -8,9 +8,20 @@ paths:
 
 # Promotions and activities
 
-Read `README.md` → "Domain model" before changing promotion or activity logic: statuses, automatic promotions, the
-activity window and what is snapshotted are described there.
+Read `README.md` → "Domain model" before changing promotion or activity logic. What must keep holding:
 
+- **Snapshot or version, never recompute.** Anything a past decision depended on is frozen: `PointsSnapshot` at
+  approval, `LevelStartDate` at promotion creation (never moved afterwards), and "Preserve history" edits of
+  activities and criteria create a new version, so sent promotions keep the rules they were judged by.
+- **Promotion status** is `InProgress ⇄ Ready → Sent`. `Ready` is never set by hand: `PromotionRules.SyncStatus`
+  flips it when every required criterion is met. `Sent` is final.
+- **One open promotion per active employee.** `MissingPromotionsJob` creates missing ones and soft-deletes leavers';
+  sending a promotion creates the next one.
+- **Sending** (`PromotionsService.SendPromotionEmail`) is the one irreversible step and is built to survive double
+  clicks and partial failures: row lock, live re-check, email sent once, bookkeeping in the same transaction. Read
+  `README.md` → "Sending a promotion" before touching it.
+- **Knowledge evaluations** are behind the `KnowledgeEvaluation` feature flag, which is off in Production. A
+  `Planned` evaluation blocks sending.
 - **`CarriedFromPromotionId` marks two different kinds of row**, and the code comments describe only the first:
   - a **carry-over clone** (`AddCarryOverAsync`): surplus points copied onto the next promotion, `Approved` from the
     start, an accounting artefact the employee doesn't own;
@@ -23,5 +34,3 @@ activity window and what is snapshotted are described there.
   status check.
 - A broken rule that only sounds like a duplicate (`OverallActiveSubmittedOnce`, `AlreadyCompletedInLevel`) is a
   `BusinessRuleError` (400), not a 409.
-
-Details: `README.md` → "Carry-over clones".

@@ -37,4 +37,4 @@ OIDC against Leobit IdentityServer; the API uses JwtBearer (`AddLeoHRAuthenticat
 `Shared/Extensions/Authentication/Policies.cs`. `Default` is also the fallback policy, so an endpoint without
 `[Authorize]` still requires sign-in. The controller sets its area's policy (`Manage*` for promotions and
 activities, `Onboarding*` for onboarding, `Integrations` for machine clients); an admin-only action adds the admin
-policy on the action, and both apply.
+policy on the action, and both apply. What each policy means: `LeoHR.Server/README.md` → "Access model".

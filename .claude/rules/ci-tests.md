@@ -2,6 +2,7 @@
 paths:
   - ".gitlab-ci.yml"
   - "LeoHR.Server.IntegrationTests/**/*"
+  - "leohr.client/src/**/*.spec.ts"
   - "e2e/**/*"
 ---
 
@@ -16,10 +17,17 @@ paths:
   unique names and ids.
 - Sign in as a test user with the `X-Test-User` header (`TestAuthHandler`: `TestUser.HrAdmin(...)`,
   `OnboardingAdmin(...)`…).
-- When adding a test, copy the nearest existing test class and its setup helpers.
+- When adding a test, copy the nearest existing test class and its scenario helpers (`PromotionScenario.cs`,
+  `OnboardingSetup.cs`).
+
+## Frontend specs
+
+Vitest specs live next to the code in `src/app/promotions/` (a store, dialog and layout components). Copy their
+style, e.g. `send-promotion-dialog.component.spec.ts`.
 
 ## CI (`.gitlab-ci.yml`)
 
+- Stages: `ai-review` (a shared Claude review template) → Build → Test → Deploy → E2E.
 - `integration-test` runs on merge requests, `develop` and `master`, with `postgres:16` as a job service. The
   runners can't run Docker inside a job, so Testcontainers can't start there. Docker-in-Docker and mounting the
   Docker socket were rejected: both need a runner admin change and give every job control of the host.
@@ -33,7 +41,7 @@ paths:
 
 `develop` → build and deploy to Test automatically. `master` → build and deploy to Production behind a manual
 gate. `dotnet publish` builds the Angular client itself (the `.esproj` project reference) into `wwwroot/`, so one
-ASP.NET process serves the SPA and `/api`, behind Nginx.
+ASP.NET process serves the SPA and `/api`, behind Nginx. A deploy waits for `/api/health/db`.
 
 ## End-to-end tests (`e2e/`)
 
