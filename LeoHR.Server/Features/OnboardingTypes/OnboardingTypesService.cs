@@ -75,6 +75,24 @@ public partial class OnboardingTypesService(LeoHrDbContext db) : IOnboardingType
             [.. type.Templates.OrderBy(t => t.TemplateId).Select(t => new TypeTemplateSelectionDto(t.TemplateId, t.IsEnabled))]));
     }
 
+    public async Task<Result<List<TypeFlowDto>>> GetFlows(int id)
+    {
+        if (!await db.OnboardingTypes.AnyAsync(t => t.Id == id))
+        {
+            return Result.Fail(new NotFoundError(ResourceName, id));
+        }
+
+        List<TypeFlowDto> flows = await db.OnboardingFlows
+            .AsNoTracking()
+            .Where(f => f.OnboardingTypeId == id)
+            .OrderByDescending(f => f.StartDate)
+            .ThenByDescending(f => f.Id)
+            .Select(f => new TypeFlowDto(f.Id, f.FullName, f.StartDate))
+            .ToListAsync();
+
+        return Result.Ok(flows);
+    }
+
     public async Task<Result<OnboardingTypeDto>> Create(SaveTypeRequest request)
     {
         Result validation = await Validate(request, exceptId: null);
